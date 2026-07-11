@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist"
+  },
+  "include": ["src", "test"],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../graph-store-sqlite"
+    },
+    {
+      "path": "../lang-typescript"
+    },
+    {
+      "path": "../plugin-host"
+    },
+    {
+      "path": "../testkit"
+    }
+  ]
+}

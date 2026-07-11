@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, typecheck, boundaries, build, test, property tests, and the
+  # generated-artifact drift check — all OS/Node-version-agnostic, so they
+  # run once on the fastest runner (docs/13-Operations/CICD.md).
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck (tsc --build --strict)
+        run: pnpm typecheck
+
+      - name: Module boundary / cycle checks
+        run: pnpm boundaries
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+      - name: Property tests (determinism, incremental==cold, parallel==serial)
+        run: pnpm test:property
+
+      - name: Generated-artifact drift check
+        run: git diff --exit-code
+
+  # Cross-platform / cross-Node-version build+test matrix
+  # (docs/13-Operations/CICD.md "Matrix").
+  test-matrix:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+  # "installs and runs" is tested, not assumed: packs the runtime packages
+  # (@rie/contracts, @rie/core, @rie/graph-store-sqlite, @rie/lang-typescript,
+  # @rie/cli) and installs them with plain npm into a throwaway project
+  # (docs/09-Implementation/DevelopmentPlan.md, Phase 0).
+  install-verification:
+    name: End-to-end install verification (npx rie --help)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify install (pack + npm install + npx rie)
+        run: pnpm verify:install
+
+  # Apache-2.0-compatible dependency licenses only (C-legal-1/C-legal-2).
+  license-audit:
+    name: Dependency license audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: pnpm audit
+        run: pnpm audit --prod
+
+      - name: License check
+        run: pnpm license-check

@@ -1,0 +1,9 @@
+{
+  // fixture tsconfig — exercises JSONC tolerance + path aliases
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@models/*": ["src/models/*"], /* alias into models */
+    },
+  },
+}

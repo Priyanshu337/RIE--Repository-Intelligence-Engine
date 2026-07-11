@@ -1,0 +1,23 @@
+{
+  "description": "Hand-verified ground truth for every semantic edge in fixtures/ts-small (M2 accuracy gate, Milestones.md). Each entry was checked against the fixture source by a human before being recorded. Update deliberately when the fixture changes; never regenerate from scan output.",
+  "edgeTypes": ["CALLS", "INSTANTIATES", "EXTENDS", "IMPLEMENTS", "REFERENCES"],
+  "expected": [
+    { "type": "CALLS", "src": "sym:src/app.ts#App.run:method", "dst": "sym:src/auth/service.ts#AuthService.login:method" },
+    { "type": "CALLS", "src": "sym:src/app.ts#App.run:method", "dst": "sym:src/util/logger.ts#Logger.info:method" },
+    { "type": "CALLS", "src": "sym:src/auth/service.ts#AuthService.login:method", "dst": "sym:src/auth/crypto.ts#hashPassword:function" },
+    { "type": "CALLS", "src": "sym:src/auth/service.ts#AuthService.login:method", "dst": "sym:src/auth/service.ts#AuthService.validate:method" },
+    { "type": "CALLS", "src": "sym:src/legacy.js#legacyReport:function", "dst": "sym:src/util/format.ts#formatDate:function" },
+    { "type": "CALLS", "src": "sym:src/models/account.ts#Account.audit:method", "dst": "sym:src/models/account.ts#Account.describe:method" },
+    { "type": "CALLS", "src": "sym:src/util/format.ts#formatDate:function", "dst": "sym:src/util/format.ts#pad:function" },
+    { "type": "INSTANTIATES", "src": "sym:src/app.ts#App.constructor:constructor", "dst": "sym:src/auth/service.ts#AuthService:class" },
+    { "type": "INSTANTIATES", "src": "sym:src/boot.ts#boot:function", "dst": "sym:src/app.ts#App:class" },
+    { "type": "INSTANTIATES", "src": "sym:src/boot.ts#boot:function", "dst": "sym:src/util/logger.ts#Logger:class" },
+    { "type": "INSTANTIATES", "src": "sym:src/util/logger.ts#defaultLogger:constant", "dst": "sym:src/util/logger.ts#Logger:class" },
+    { "type": "EXTENDS", "src": "sym:src/models/account.ts#Account:class", "dst": "sym:src/models/base.ts#Entity:class" },
+    { "type": "IMPLEMENTS", "src": "sym:src/models/account.ts#Account:class", "dst": "sym:src/models/base.ts#Auditable:interface" },
+    { "type": "REFERENCES", "src": "sym:src/app.ts#App.auth:field", "dst": "sym:src/auth/service.ts#AuthService:class" },
+    { "type": "REFERENCES", "src": "sym:src/app.ts#App.constructor:constructor", "dst": "sym:src/util/logger.ts#Logger:class" },
+    { "type": "REFERENCES", "src": "sym:src/auth/service.ts#AuthService.login:method", "dst": "sym:src/models/user.ts#User:interface" },
+    { "type": "REFERENCES", "src": "sym:src/boot.ts#boot:function", "dst": "sym:src/app.ts#App:class" }
+  ]
+}

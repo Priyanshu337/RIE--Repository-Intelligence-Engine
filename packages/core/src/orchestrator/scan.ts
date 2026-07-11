@@ -1,0 +1,336 @@
+/**
+ * The `rie scan` orchestrator — M1 walking skeleton with the real pipeline
+ * (docs/09-Implementation/DevelopmentPlan.md Phase 1): discovery →
+ * classification → language detection → per-file analysis (injected
+ * LanguageAnalyzers) → cross-file linking → graph build → optional persist
+ * through an injected GraphStore. Core depends only on contracts; concrete
+ * stores/languages are composed at the edge (ModuleBoundaries.md).
+ */
+import { access, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import {
+  computeGraphHash,
+  type Diagnostic,
+  type Edge,
+  type FileFacts,
+  GRAPH_SCHEMA_VERSION,
+  type GraphStore,
+  type LanguageAnalyzer,
+  type LanguageDescriptor,
+  type Node,
+  type RunReport,
+} from "@rie/contracts";
+import { type BuildFileInput, buildGraph } from "../pipeline/build.js";
+import { FACTS_STAGE_VERSION, FactsCache, factsKeyOf } from "../pipeline/cache.js";
+import { classifyFile, detectLanguage } from "../pipeline/classification.js";
+import { diffGraphs, dumpStoreGraph, incrementalDelta } from "../pipeline/diff.js";
+import { discoverFiles } from "../pipeline/discovery.js";
+import { linkImports } from "../pipeline/link.js";
+import { linkPackages, type ManifestInfo } from "../pipeline/packages.js";
+import { mapWithConcurrency } from "../pipeline/pool.js";
+import { linkSemantics } from "../pipeline/semantics.js";
+import { type PathAliases, parseTsconfigAliases } from "../pipeline/tsconfig.js";
+
+export interface ScanOptions {
+  /** path to the repository root to scan */
+  path: string;
+  /** language adapters to analyze with (composition root injects these) */
+  languages?: LanguageDescriptor[];
+  /** already-open store to persist into; the scan applies a structural diff */
+  store?: GraphStore;
+  /** per-file analysis concurrency (parallel == serial is a tested invariant) */
+  concurrency?: number;
+  /** facts-cache directory (ADR-009); omit to disable caching entirely */
+  cacheDir?: string;
+  /** ignore cached facts (cold rebuild) while still refreshing the cache */
+  force?: boolean;
+  /** discovery exclude patterns (dir prefixes, extension globs, exact paths) — analysis-affecting, in the cache key */
+  exclude?: string[];
+}
+
+export interface ScanResult {
+  graph: { nodes: Node[]; edges: Edge[] };
+  report: RunReport;
+}
+
+const ENGINE_VERSION = "0.0.0";
+const DEFAULT_CONCURRENCY = 8;
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Root tsconfig.json aliases (paths/baseUrl); nested tsconfigs are M3 scope. */
+async function readTsconfigAliases(
+  root: string,
+  files: BuildFileInput[],
+): Promise<PathAliases | undefined> {
+  if (!files.some((f) => f.path === "tsconfig.json")) return undefined;
+  try {
+    return parseTsconfigAliases(await readFile(join(root, "tsconfig.json"), "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Parse every discovered package.json — workspace names + declared dep ranges. */
+async function readManifests(root: string, files: BuildFileInput[]): Promise<ManifestInfo[]> {
+  const manifests: ManifestInfo[] = [];
+  for (const file of files) {
+    if (!file.path.endsWith("package.json")) continue;
+    if (file.path !== "package.json" && !file.path.endsWith("/package.json")) continue;
+    try {
+      const parsed = JSON.parse(await readFile(join(root, file.path), "utf8")) as {
+        name?: unknown;
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+        peerDependencies?: Record<string, string>;
+        optionalDependencies?: Record<string, string>;
+      };
+      manifests.push({
+        path: file.path,
+        ...(typeof parsed.name === "string" && parsed.name !== "" ? { name: parsed.name } : {}),
+        dependencies: {
+          ...parsed.optionalDependencies,
+          ...parsed.peerDependencies,
+          ...parsed.devDependencies,
+          ...parsed.dependencies,
+        },
+      });
+    } catch {
+      // unparsable manifest — classification already recorded the file; nothing to link
+    }
+  }
+  return manifests;
+}
+
+/**
+ * Manifest-derived repository identity. Deliberately NOT the directory
+ * basename: identity must come from repository *content* so the same repo
+ * scanned from any location yields the same graph (determinism TG-1 —
+ * locked by the two-copies property test). Repos without a manifest get a
+ * stable placeholder; richer identity sources (git remote) are M2+.
+ */
+async function repositoryName(root: string): Promise<string> {
+  try {
+    const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8")) as {
+      name?: unknown;
+    };
+    if (typeof manifest.name === "string" && manifest.name !== "") return manifest.name;
+  } catch {
+    // no manifest or unparsable — fall through to the placeholder
+  }
+  return "repository";
+}
+
+export async function runScan(options: ScanOptions): Promise<ScanResult> {
+  // performance.now() feeds only report timing metadata, never graph
+  // content, so it doesn't compromise the core's determinism guarantee
+  // (docs/12-Engineering-Standards/CodingStandards.md).
+  const start = performance.now();
+  const timingsMs: Record<string, number> = {};
+  const diagnostics: Diagnostic[] = [];
+  const languages = options.languages ?? [];
+
+  let nodes: Node[] = [];
+  let edges: Edge[] = [];
+  let discovered = 0;
+  let parsed = 0;
+  let analyzed = 0;
+  let incremental = false;
+
+  const ok = await pathExists(options.path);
+  if (!ok) {
+    diagnostics.push({
+      code: "RIE1001",
+      severity: "error",
+      message: `Path not found or not readable: ${options.path}`,
+      hint: "Check the path passed to `rie scan` exists and is readable.",
+    });
+  } else {
+    // ① discovery
+    let stageStart = performance.now();
+    const discovery = await discoverFiles(options.path, options.exclude ?? []);
+    diagnostics.push(...discovery.diagnostics);
+    discovered = discovery.files.length;
+    timingsMs.discovery = performance.now() - stageStart;
+
+    // ②–⑥ classification + detection + per-file analysis (cache-aware)
+    stageStart = performance.now();
+    const analyzers = new Map<string, LanguageAnalyzer>();
+    const analyzerFor = (language: LanguageDescriptor): LanguageAnalyzer => {
+      let analyzer = analyzers.get(language.id);
+      if (!analyzer) {
+        analyzer = language.createAnalyzer();
+        analyzers.set(language.id, analyzer);
+      }
+      return analyzer;
+    };
+
+    const versionKey = JSON.stringify([
+      ENGINE_VERSION,
+      GRAPH_SCHEMA_VERSION,
+      FACTS_STAGE_VERSION,
+      languages.map((l) => `${l.id}@${l.grammarVersion}`).sort(),
+      [...(options.exclude ?? [])].sort(),
+    ]);
+    const cache = options.cacheDir
+      ? await FactsCache.open(options.cacheDir, versionKey)
+      : undefined;
+    incremental = (cache?.hadValidManifest ?? false) && options.force !== true;
+
+    type AnalyzedFile = BuildFileInput & {
+      crashDiagnostic?: Diagnostic;
+      fromCache?: boolean;
+      factsKey?: string;
+    };
+    const buildFiles = await mapWithConcurrency(
+      discovery.files,
+      options.concurrency ?? DEFAULT_CONCURRENCY,
+      async (file): Promise<AnalyzedFile> => {
+        const kind = classifyFile(file.path, languages);
+        const language = kind === "source" ? detectLanguage(file.path, languages) : undefined;
+        if (!language) return { ...file, kind };
+
+        const factsKey = factsKeyOf(file.contentHash, language.id, language.grammarVersion);
+        if (cache && options.force !== true) {
+          const cached = await cache.readFacts(factsKey);
+          if (cached) {
+            return {
+              ...file,
+              kind,
+              languageId: language.id,
+              facts: cached,
+              fromCache: true,
+              factsKey,
+            };
+          }
+        }
+        try {
+          const text = await readFile(join(options.path, file.path), "utf8");
+          const facts = analyzerFor(language).extractFacts(text, file.path);
+          if (cache) await cache.writeFacts(factsKey, facts);
+          return { ...file, kind, languageId: language.id, facts, factsKey };
+        } catch (error) {
+          // fail-soft belt: an analyzer crash skips the file, never the run (P8)
+          return {
+            ...file,
+            kind,
+            languageId: language.id,
+            crashDiagnostic: {
+              code: "RIE1302",
+              severity: "error",
+              message: `Analyzer failed on ${file.path}: ${error instanceof Error ? error.message : String(error)}`,
+              file: file.path,
+              hint: "The file was skipped; the rest of the scan continued.",
+            },
+          };
+        }
+      },
+    );
+    // per-file diagnostics merged in deterministic (sorted-path) order,
+    // regardless of analysis completion order
+    const factsByPath = new Map<string, FileFacts>();
+    for (const file of buildFiles) {
+      if (file.crashDiagnostic) diagnostics.push(file.crashDiagnostic);
+      if (file.facts) {
+        factsByPath.set(file.path, file.facts);
+        diagnostics.push(...file.facts.diagnostics);
+      }
+    }
+    // parsed = freshly analyzed this run; cached facts are hits, not parses
+    parsed = buildFiles.filter((f) => f.facts && !f.fromCache).length;
+    analyzed = factsByPath.size;
+    timingsMs.analyze = performance.now() - stageStart;
+
+    // ⑦ cross-file linking: modules (relative + tsconfig aliases), packages,
+    // then symbol-level semantics
+    stageStart = performance.now();
+    const aliases = await readTsconfigAliases(options.path, buildFiles);
+    const linked = linkImports(factsByPath, languages, aliases);
+    diagnostics.push(...linked.diagnostics);
+    const manifests = await readManifests(options.path, buildFiles);
+    const packaged = linkPackages(factsByPath, manifests, linked.resolvedSpecifiers);
+    diagnostics.push(...packaged.diagnostics);
+    const semantics = linkSemantics(factsByPath, linked.resolved);
+    diagnostics.push(...semantics.diagnostics);
+    timingsMs.link = performance.now() - stageStart;
+
+    // ⑧ graph build
+    stageStart = performance.now();
+    const built = buildGraph({
+      repositoryName: await repositoryName(options.path),
+      vcs: (await pathExists(join(options.path, ".git"))) ? "git" : "none",
+      files: buildFiles,
+      links: linked.resolved,
+      packages: packaged.packages,
+      packageImports: packaged.imports,
+      semanticLinks: semantics.links,
+    });
+    nodes = built.nodes;
+    edges = built.edges;
+    timingsMs.build = performance.now() - stageStart;
+
+    if (options.store) {
+      // delta ∝ change: on incremental runs, items owned by unchanged files
+      // are skipped by determinism (no content comparison needed); otherwise
+      // a full structural diff against the store. Either way the final store
+      // state equals a cold scan's (incremental == cold, store-equivalence test).
+      stageStart = performance.now();
+      const unchangedFiles = new Set(
+        buildFiles.filter((f) => f.facts !== undefined && f.fromCache === true).map((f) => f.path),
+      );
+      if (incremental && unchangedFiles.size > 0 && options.store.dumpIds) {
+        const oldIds = await options.store.dumpIds();
+        await options.store.applyDelta(incrementalDelta({ nodes, edges }, oldIds, unchangedFiles));
+      } else {
+        const previous = await dumpStoreGraph(options.store);
+        await options.store.applyDelta(diffGraphs(previous, { nodes, edges }));
+      }
+      timingsMs.persist = performance.now() - stageStart;
+    }
+
+    if (cache) {
+      const manifestFiles: Record<string, { contentHash: string; factsKey: string }> = {};
+      for (const file of buildFiles) {
+        if (file.factsKey !== undefined) {
+          manifestFiles[file.path] = { contentHash: file.contentHash, factsKey: file.factsKey };
+        }
+      }
+      await cache.writeManifest(manifestFiles);
+    }
+  }
+
+  const hash = computeGraphHash(nodes, edges);
+  timingsMs.total = performance.now() - start;
+
+  const report: RunReport = {
+    command: "scan",
+    ok,
+    graph: {
+      nodes: nodes.length,
+      edges: edges.length,
+      hash,
+      schemaVersion: GRAPH_SCHEMA_VERSION,
+    },
+    files: {
+      discovered,
+      parsed,
+      // skipped = files no analyzer produced facts for (non-source, unknown
+      // language, or crashed) — cached hits are analyzed, not skipped
+      skipped: discovered - analyzed,
+      ...(incremental ? { changed: parsed } : {}),
+    },
+    timingsMs,
+    diagnostics,
+    engineVersion: ENGINE_VERSION,
+    incremental,
+  };
+
+  return { graph: { nodes, edges }, report };
+}

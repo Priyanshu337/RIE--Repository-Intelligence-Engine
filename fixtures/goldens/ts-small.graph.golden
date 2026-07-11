@@ -1,0 +1,2545 @@
+{
+  "nodes": [
+    {
+      "id": "dir:data",
+      "label": "Directory",
+      "name": "data",
+      "props": {
+        "path": "data"
+      }
+    },
+    {
+      "id": "dir:src",
+      "label": "Directory",
+      "name": "src",
+      "props": {
+        "path": "src"
+      }
+    },
+    {
+      "id": "dir:src/auth",
+      "label": "Directory",
+      "name": "auth",
+      "props": {
+        "path": "src/auth"
+      }
+    },
+    {
+      "id": "dir:src/models",
+      "label": "Directory",
+      "name": "models",
+      "props": {
+        "path": "src/models"
+      }
+    },
+    {
+      "id": "dir:src/util",
+      "label": "Directory",
+      "name": "util",
+      "props": {
+        "path": "src/util"
+      }
+    },
+    {
+      "id": "file:README.md",
+      "label": "File",
+      "kind": "doc",
+      "name": "README.md",
+      "props": {
+        "path": "README.md",
+        "ext": ".md",
+        "contentHash": "b1848ccedc931db6a3f99d1f0dee8e4e76cac8df3f4e466f2a0ace3d16487170",
+        "size": 198
+      }
+    },
+    {
+      "id": "file:data/config.json",
+      "label": "File",
+      "kind": "data",
+      "name": "config.json",
+      "props": {
+        "path": "data/config.json",
+        "ext": ".json",
+        "contentHash": "6c0782ebd4dd6d6cd0e0f9fe9430425b4de66a1e59ec93bcb07f07f2971a8055",
+        "size": 17
+      }
+    },
+    {
+      "id": "file:package.json",
+      "label": "File",
+      "kind": "config",
+      "name": "package.json",
+      "props": {
+        "path": "package.json",
+        "ext": ".json",
+        "contentHash": "b5f2cd77ed0f8d89bb19c057045d4034a00c3ff09f719a3227cdfa750cff7113",
+        "size": 116
+      }
+    },
+    {
+      "id": "file:src/app.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "app.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/app.ts",
+        "ext": ".ts",
+        "contentHash": "5b80270cd9a46ce5a12462e64d9ee48ee2d4bebba606451d73e64203a990db88",
+        "size": 321,
+        "loc": 14,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/auth/crypto.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "crypto.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/auth/crypto.ts",
+        "ext": ".ts",
+        "contentHash": "68aa9b19dfca5edd4c4382035acecd9dfc494c1e3b5b77bbd6da481cbadbd143",
+        "size": 185,
+        "loc": 7,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/auth/service.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "service.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/auth/service.ts",
+        "ext": ".ts",
+        "contentHash": "412a217908388a84c5c60ad2bcf279db45dce2f7025427b9e5b138a8d0f36cc6",
+        "size": 455,
+        "loc": 17,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/boot.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "boot.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/boot.ts",
+        "ext": ".ts",
+        "contentHash": "74626e3325cb8a63ebea58d041876f4bd252bdff5f7acbb27b190eb9cc6aa25f",
+        "size": 168,
+        "loc": 8,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/broken.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "broken.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/broken.ts",
+        "ext": ".ts",
+        "contentHash": "31616f6fdb611f96c3632435e7f6ee0353c815d81ad49bb1db1df6e9e3542e5c",
+        "size": 97,
+        "loc": 5,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/index.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "index.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/index.ts",
+        "ext": ".ts",
+        "contentHash": "a97ae7dee3a19943510084157479077480d05700e6848e0cc90dc62f57a7bde1",
+        "size": 136,
+        "loc": 5,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/legacy.js",
+      "label": "File",
+      "kind": "source",
+      "name": "legacy.js",
+      "lang": "javascript",
+      "props": {
+        "path": "src/legacy.js",
+        "ext": ".js",
+        "contentHash": "4082ac0135351ad545330ec2ed7f13cd449dac6faded9bbef055927005de886b",
+        "size": 187,
+        "loc": 6,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/models/account.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "account.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/models/account.ts",
+        "ext": ".ts",
+        "contentHash": "114c6cc28ade88bd3b8098ab8c7f8091c1eb6fce32dc33201b02a35bc9597f4d",
+        "size": 296,
+        "loc": 16,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/models/base.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "base.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/models/base.ts",
+        "ext": ".ts",
+        "contentHash": "c9ceedd84ed73bbce3c3f7d75ddd0cfc1b1a476c5d8132f620450a7ea743a52f",
+        "size": 113,
+        "loc": 7,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/models/user.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "user.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/models/user.ts",
+        "ext": ".ts",
+        "contentHash": "5be85f60f3c7892bc7a222a02f87550ae499fcf655e0ec615df13b6cdffd82c5",
+        "size": 156,
+        "loc": 12,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/util/format.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "format.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/util/format.ts",
+        "ext": ".ts",
+        "contentHash": "0a6e5945d2aff5610dbd3367dc010a8be4084ecac065348041400d59d4d61bb3",
+        "size": 313,
+        "loc": 9,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/util/logger.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "logger.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/util/logger.ts",
+        "ext": ".ts",
+        "contentHash": "9223a8920dcdd0f91375d0fe6513ca0a2dc204d6fdbe640492d189d59e481843",
+        "size": 194,
+        "loc": 11,
+        "parseStatus": "ok"
+      }
+    },
+    {
+      "id": "file:src/wip.ts",
+      "label": "File",
+      "kind": "source",
+      "name": "wip.ts",
+      "lang": "typescript",
+      "props": {
+        "path": "src/wip.ts",
+        "ext": ".ts",
+        "contentHash": "629ba0ed7eecf5dc22a943b96032b4de78957d35e0ce32a846c2460640fd825b",
+        "size": 70,
+        "loc": 5,
+        "parseStatus": "partial"
+      }
+    },
+    {
+      "id": "file:tsconfig.json",
+      "label": "File",
+      "kind": "config",
+      "name": "tsconfig.json",
+      "props": {
+        "path": "tsconfig.json",
+        "ext": ".json",
+        "contentHash": "f21d8de140924f0862b7a8a768f752ec5c965ffc7c4315f3c0263de32f502bf8",
+        "size": 202
+      }
+    },
+    {
+      "id": "mod:src/app.ts",
+      "label": "Module",
+      "name": "src/app.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/app.ts"
+      }
+    },
+    {
+      "id": "mod:src/auth/crypto.ts",
+      "label": "Module",
+      "name": "src/auth/crypto.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/auth/crypto.ts"
+      }
+    },
+    {
+      "id": "mod:src/auth/service.ts",
+      "label": "Module",
+      "name": "src/auth/service.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/auth/service.ts"
+      }
+    },
+    {
+      "id": "mod:src/boot.ts",
+      "label": "Module",
+      "name": "src/boot.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/boot.ts"
+      }
+    },
+    {
+      "id": "mod:src/broken.ts",
+      "label": "Module",
+      "name": "src/broken.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/broken.ts"
+      }
+    },
+    {
+      "id": "mod:src/index.ts",
+      "label": "Module",
+      "name": "src/index.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/index.ts"
+      }
+    },
+    {
+      "id": "mod:src/legacy.js",
+      "label": "Module",
+      "name": "src/legacy.js",
+      "lang": "javascript",
+      "props": {
+        "moduleId": "src/legacy.js"
+      }
+    },
+    {
+      "id": "mod:src/models/account.ts",
+      "label": "Module",
+      "name": "src/models/account.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/models/account.ts"
+      }
+    },
+    {
+      "id": "mod:src/models/base.ts",
+      "label": "Module",
+      "name": "src/models/base.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/models/base.ts"
+      }
+    },
+    {
+      "id": "mod:src/models/user.ts",
+      "label": "Module",
+      "name": "src/models/user.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/models/user.ts"
+      }
+    },
+    {
+      "id": "mod:src/util/format.ts",
+      "label": "Module",
+      "name": "src/util/format.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/util/format.ts"
+      }
+    },
+    {
+      "id": "mod:src/util/logger.ts",
+      "label": "Module",
+      "name": "src/util/logger.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/util/logger.ts"
+      }
+    },
+    {
+      "id": "mod:src/wip.ts",
+      "label": "Module",
+      "name": "src/wip.ts",
+      "lang": "typescript",
+      "props": {
+        "moduleId": "src/wip.ts"
+      }
+    },
+    {
+      "id": "pkg:lodash@^4.17.21",
+      "label": "Package",
+      "name": "lodash",
+      "props": {
+        "name": "lodash",
+        "external": true,
+        "version": "^4.17.21",
+        "ecosystem": "npm"
+      }
+    },
+    {
+      "id": "pkg:node:crypto",
+      "label": "Package",
+      "name": "node:crypto",
+      "props": {
+        "name": "node:crypto",
+        "external": false,
+        "ecosystem": "node"
+      }
+    },
+    {
+      "id": "repo:ts-small",
+      "label": "Repository",
+      "name": "ts-small",
+      "props": {
+        "name": "ts-small",
+        "vcs": "none",
+        "schemaVersion": "0.1.0",
+        "languages": [
+          "javascript",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "id": "sym:src/app.ts#App.auth:field",
+      "label": "Symbol",
+      "kind": "field",
+      "name": "auth",
+      "qname": "App.auth",
+      "file_id": "file:src/app.ts",
+      "lang": "typescript",
+      "start_line": 5,
+      "end_line": 5,
+      "props": {
+        "visibility": "private",
+        "exported": false,
+        "span": {
+          "startLine": 5,
+          "startCol": 3,
+          "endLine": 5,
+          "endCol": 37
+        },
+        "memberOf": "App"
+      }
+    },
+    {
+      "id": "sym:src/app.ts#App.constructor:constructor",
+      "label": "Symbol",
+      "kind": "constructor",
+      "name": "constructor",
+      "qname": "App.constructor",
+      "file_id": "file:src/app.ts",
+      "lang": "typescript",
+      "start_line": 7,
+      "end_line": 9,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 7,
+          "startCol": 3,
+          "endLine": 9,
+          "endCol": 4
+        },
+        "signature": "constructor(private readonly log: Logger)",
+        "memberOf": "App"
+      }
+    },
+    {
+      "id": "sym:src/app.ts#App.run:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "run",
+      "qname": "App.run",
+      "file_id": "file:src/app.ts",
+      "lang": "typescript",
+      "start_line": 11,
+      "end_line": 13,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 11,
+          "startCol": 3,
+          "endLine": 13,
+          "endCol": 4
+        },
+        "signature": "run(): void",
+        "memberOf": "App"
+      }
+    },
+    {
+      "id": "sym:src/app.ts#App:class",
+      "label": "Symbol",
+      "kind": "class",
+      "name": "App",
+      "qname": "App",
+      "file_id": "file:src/app.ts",
+      "lang": "typescript",
+      "start_line": 4,
+      "end_line": 14,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 4,
+          "startCol": 8,
+          "endLine": 14,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/auth/crypto.ts#ROUNDS:constant",
+      "label": "Symbol",
+      "kind": "constant",
+      "name": "ROUNDS",
+      "qname": "ROUNDS",
+      "file_id": "file:src/auth/crypto.ts",
+      "lang": "typescript",
+      "start_line": 7,
+      "end_line": 7,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 7,
+          "startCol": 14,
+          "endLine": 7,
+          "endCol": 25
+        }
+      }
+    },
+    {
+      "id": "sym:src/auth/crypto.ts#hashPassword:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "hashPassword",
+      "qname": "hashPassword",
+      "file_id": "file:src/auth/crypto.ts",
+      "lang": "typescript",
+      "start_line": 3,
+      "end_line": 5,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 3,
+          "startCol": 8,
+          "endLine": 5,
+          "endCol": 2
+        },
+        "signature": "function hashPassword(input: string): string"
+      }
+    },
+    {
+      "id": "sym:src/auth/service.ts#AUTH_VERSION:constant",
+      "label": "Symbol",
+      "kind": "constant",
+      "name": "AUTH_VERSION",
+      "qname": "AUTH_VERSION",
+      "file_id": "file:src/auth/service.ts",
+      "lang": "typescript",
+      "start_line": 4,
+      "end_line": 4,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 4,
+          "startCol": 14,
+          "endLine": 4,
+          "endCol": 34
+        }
+      }
+    },
+    {
+      "id": "sym:src/auth/service.ts#AuthService.constructor:constructor",
+      "label": "Symbol",
+      "kind": "constructor",
+      "name": "constructor",
+      "qname": "AuthService.constructor",
+      "file_id": "file:src/auth/service.ts",
+      "lang": "typescript",
+      "start_line": 7,
+      "end_line": 7,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 7,
+          "startCol": 3,
+          "endLine": 7,
+          "endCol": 48
+        },
+        "signature": "constructor(private readonly seed: string)",
+        "memberOf": "AuthService"
+      }
+    },
+    {
+      "id": "sym:src/auth/service.ts#AuthService.login:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "login",
+      "qname": "AuthService.login",
+      "file_id": "file:src/auth/service.ts",
+      "lang": "typescript",
+      "start_line": 9,
+      "end_line": 12,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 9,
+          "startCol": 3,
+          "endLine": 12,
+          "endCol": 4
+        },
+        "signature": "login(name: string, password: string): boolean",
+        "memberOf": "AuthService"
+      }
+    },
+    {
+      "id": "sym:src/auth/service.ts#AuthService.validate:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "validate",
+      "qname": "AuthService.validate",
+      "file_id": "file:src/auth/service.ts",
+      "lang": "typescript",
+      "start_line": 14,
+      "end_line": 16,
+      "props": {
+        "visibility": "private",
+        "exported": false,
+        "span": {
+          "startLine": 14,
+          "startCol": 3,
+          "endLine": 16,
+          "endCol": 4
+        },
+        "signature": "private validate(token: string): boolean",
+        "memberOf": "AuthService"
+      }
+    },
+    {
+      "id": "sym:src/auth/service.ts#AuthService:class",
+      "label": "Symbol",
+      "kind": "class",
+      "name": "AuthService",
+      "qname": "AuthService",
+      "file_id": "file:src/auth/service.ts",
+      "lang": "typescript",
+      "start_line": 6,
+      "end_line": 17,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 6,
+          "startCol": 8,
+          "endLine": 17,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/boot.ts#boot:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "boot",
+      "qname": "boot",
+      "file_id": "file:src/boot.ts",
+      "lang": "typescript",
+      "start_line": 4,
+      "end_line": 8,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 4,
+          "startCol": 8,
+          "endLine": 8,
+          "endCol": 2
+        },
+        "signature": "function boot(): App"
+      }
+    },
+    {
+      "id": "sym:src/broken.ts#useMissing:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "useMissing",
+      "qname": "useMissing",
+      "file_id": "file:src/broken.ts",
+      "lang": "typescript",
+      "start_line": 3,
+      "end_line": 5,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 3,
+          "startCol": 8,
+          "endLine": 5,
+          "endCol": 2
+        },
+        "signature": "function useMissing(): void"
+      }
+    },
+    {
+      "id": "sym:src/legacy.js#legacyReport:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "legacyReport",
+      "qname": "legacyReport",
+      "file_id": "file:src/legacy.js",
+      "lang": "javascript",
+      "start_line": 4,
+      "end_line": 6,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 4,
+          "startCol": 8,
+          "endLine": 6,
+          "endCol": 2
+        },
+        "signature": "function legacyReport(date)"
+      }
+    },
+    {
+      "id": "sym:src/models/account.ts#Account.audit:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "audit",
+      "qname": "Account.audit",
+      "file_id": "file:src/models/account.ts",
+      "lang": "typescript",
+      "start_line": 13,
+      "end_line": 15,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 13,
+          "startCol": 3,
+          "endLine": 15,
+          "endCol": 4
+        },
+        "signature": "audit(): void",
+        "memberOf": "Account"
+      }
+    },
+    {
+      "id": "sym:src/models/account.ts#Account.constructor:constructor",
+      "label": "Symbol",
+      "kind": "constructor",
+      "name": "constructor",
+      "qname": "Account.constructor",
+      "file_id": "file:src/models/account.ts",
+      "lang": "typescript",
+      "start_line": 5,
+      "end_line": 7,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 5,
+          "startCol": 3,
+          "endLine": 7,
+          "endCol": 4
+        },
+        "signature": "constructor(private readonly owner: string)",
+        "memberOf": "Account"
+      }
+    },
+    {
+      "id": "sym:src/models/account.ts#Account.describe:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "describe",
+      "qname": "Account.describe",
+      "file_id": "file:src/models/account.ts",
+      "lang": "typescript",
+      "start_line": 9,
+      "end_line": 11,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 9,
+          "startCol": 3,
+          "endLine": 11,
+          "endCol": 4
+        },
+        "signature": "describe(): string",
+        "memberOf": "Account"
+      }
+    },
+    {
+      "id": "sym:src/models/account.ts#Account:class",
+      "label": "Symbol",
+      "kind": "class",
+      "name": "Account",
+      "qname": "Account",
+      "file_id": "file:src/models/account.ts",
+      "lang": "typescript",
+      "start_line": 4,
+      "end_line": 16,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 4,
+          "startCol": 8,
+          "endLine": 16,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/models/base.ts#Auditable.audit:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "audit",
+      "qname": "Auditable.audit",
+      "file_id": "file:src/models/base.ts",
+      "lang": "typescript",
+      "start_line": 6,
+      "end_line": 6,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 6,
+          "startCol": 3,
+          "endLine": 6,
+          "endCol": 16
+        },
+        "signature": "audit(): void",
+        "memberOf": "Auditable"
+      }
+    },
+    {
+      "id": "sym:src/models/base.ts#Auditable:interface",
+      "label": "Symbol",
+      "kind": "interface",
+      "name": "Auditable",
+      "qname": "Auditable",
+      "file_id": "file:src/models/base.ts",
+      "lang": "typescript",
+      "start_line": 5,
+      "end_line": 7,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 5,
+          "startCol": 8,
+          "endLine": 7,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/models/base.ts#Entity.describe:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "describe",
+      "qname": "Entity.describe",
+      "file_id": "file:src/models/base.ts",
+      "lang": "typescript",
+      "start_line": 2,
+      "end_line": 2,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 2,
+          "startCol": 3,
+          "endLine": 2,
+          "endCol": 30
+        },
+        "signature": "abstract describe(): string",
+        "memberOf": "Entity"
+      }
+    },
+    {
+      "id": "sym:src/models/base.ts#Entity:class",
+      "label": "Symbol",
+      "kind": "class",
+      "name": "Entity",
+      "qname": "Entity",
+      "file_id": "file:src/models/base.ts",
+      "lang": "typescript",
+      "start_line": 1,
+      "end_line": 3,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 1,
+          "startCol": 8,
+          "endLine": 3,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#Role.Admin:enumMember",
+      "label": "Symbol",
+      "kind": "enumMember",
+      "name": "Admin",
+      "qname": "Role.Admin",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 10,
+      "end_line": 10,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 10,
+          "startCol": 3,
+          "endLine": 10,
+          "endCol": 8
+        },
+        "memberOf": "Role"
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#Role.Member:enumMember",
+      "label": "Symbol",
+      "kind": "enumMember",
+      "name": "Member",
+      "qname": "Role.Member",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 11,
+      "end_line": 11,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 11,
+          "startCol": 3,
+          "endLine": 11,
+          "endCol": 20
+        },
+        "memberOf": "Role"
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#Role:enum",
+      "label": "Symbol",
+      "kind": "enum",
+      "name": "Role",
+      "qname": "Role",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 9,
+      "end_line": 12,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 9,
+          "startCol": 8,
+          "endLine": 12,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#User.email:property",
+      "label": "Symbol",
+      "kind": "property",
+      "name": "email",
+      "qname": "User.email",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 4,
+      "end_line": 4,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 4,
+          "startCol": 3,
+          "endLine": 4,
+          "endCol": 17
+        },
+        "memberOf": "User"
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#User.id:property",
+      "label": "Symbol",
+      "kind": "property",
+      "name": "id",
+      "qname": "User.id",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 2,
+      "end_line": 2,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 2,
+          "startCol": 3,
+          "endLine": 2,
+          "endCol": 13
+        },
+        "memberOf": "User"
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#User.name:property",
+      "label": "Symbol",
+      "kind": "property",
+      "name": "name",
+      "qname": "User.name",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 3,
+      "end_line": 3,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 3,
+          "startCol": 3,
+          "endLine": 3,
+          "endCol": 15
+        },
+        "memberOf": "User"
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#User:interface",
+      "label": "Symbol",
+      "kind": "interface",
+      "name": "User",
+      "qname": "User",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 1,
+      "end_line": 5,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 1,
+          "startCol": 8,
+          "endLine": 5,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/models/user.ts#UserId:typeAlias",
+      "label": "Symbol",
+      "kind": "typeAlias",
+      "name": "UserId",
+      "qname": "UserId",
+      "file_id": "file:src/models/user.ts",
+      "lang": "typescript",
+      "start_line": 7,
+      "end_line": 7,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 7,
+          "startCol": 8,
+          "endLine": 7,
+          "endCol": 29
+        }
+      }
+    },
+    {
+      "id": "sym:src/util/format.ts#formatDate:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "formatDate",
+      "qname": "formatDate",
+      "file_id": "file:src/util/format.ts",
+      "lang": "typescript",
+      "start_line": 7,
+      "end_line": 9,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 7,
+          "startCol": 8,
+          "endLine": 9,
+          "endCol": 2
+        },
+        "signature": "function formatDate(d: Date): string"
+      }
+    },
+    {
+      "id": "sym:src/util/format.ts#pad:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "pad",
+      "qname": "pad",
+      "file_id": "file:src/util/format.ts",
+      "lang": "typescript",
+      "start_line": 1,
+      "end_line": 1,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 1,
+          "startCol": 8,
+          "endLine": 1,
+          "endCol": 44
+        },
+        "signature": "function pad(value: number): string"
+      }
+    },
+    {
+      "id": "sym:src/util/format.ts#pad:function:1",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "pad",
+      "qname": "pad",
+      "file_id": "file:src/util/format.ts",
+      "lang": "typescript",
+      "start_line": 2,
+      "end_line": 2,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 2,
+          "startCol": 8,
+          "endLine": 2,
+          "endCol": 44
+        },
+        "signature": "function pad(value: string): string"
+      }
+    },
+    {
+      "id": "sym:src/util/format.ts#pad:function:2",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "pad",
+      "qname": "pad",
+      "file_id": "file:src/util/format.ts",
+      "lang": "typescript",
+      "start_line": 3,
+      "end_line": 5,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 3,
+          "startCol": 8,
+          "endLine": 5,
+          "endCol": 2
+        },
+        "signature": "function pad(value: number | string): string"
+      }
+    },
+    {
+      "id": "sym:src/util/logger.ts#Logger.info:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "info",
+      "qname": "Logger.info",
+      "file_id": "file:src/util/logger.ts",
+      "lang": "typescript",
+      "start_line": 2,
+      "end_line": 4,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 2,
+          "startCol": 3,
+          "endLine": 4,
+          "endCol": 4
+        },
+        "signature": "info(message: string): void",
+        "memberOf": "Logger"
+      }
+    },
+    {
+      "id": "sym:src/util/logger.ts#Logger.warn:method",
+      "label": "Symbol",
+      "kind": "method",
+      "name": "warn",
+      "qname": "Logger.warn",
+      "file_id": "file:src/util/logger.ts",
+      "lang": "typescript",
+      "start_line": 6,
+      "end_line": 8,
+      "props": {
+        "visibility": "public",
+        "exported": false,
+        "span": {
+          "startLine": 6,
+          "startCol": 3,
+          "endLine": 8,
+          "endCol": 4
+        },
+        "signature": "warn(message: string): void",
+        "memberOf": "Logger"
+      }
+    },
+    {
+      "id": "sym:src/util/logger.ts#Logger:class",
+      "label": "Symbol",
+      "kind": "class",
+      "name": "Logger",
+      "qname": "Logger",
+      "file_id": "file:src/util/logger.ts",
+      "lang": "typescript",
+      "start_line": 1,
+      "end_line": 9,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 1,
+          "startCol": 8,
+          "endLine": 9,
+          "endCol": 2
+        }
+      }
+    },
+    {
+      "id": "sym:src/util/logger.ts#defaultLogger:constant",
+      "label": "Symbol",
+      "kind": "constant",
+      "name": "defaultLogger",
+      "qname": "defaultLogger",
+      "file_id": "file:src/util/logger.ts",
+      "lang": "typescript",
+      "start_line": 11,
+      "end_line": 11,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 11,
+          "startCol": 14,
+          "endLine": 11,
+          "endCol": 42
+        }
+      }
+    },
+    {
+      "id": "sym:src/wip.ts#ok:function",
+      "label": "Symbol",
+      "kind": "function",
+      "name": "ok",
+      "qname": "ok",
+      "file_id": "file:src/wip.ts",
+      "lang": "typescript",
+      "start_line": 1,
+      "end_line": 3,
+      "props": {
+        "visibility": "public",
+        "exported": true,
+        "span": {
+          "startLine": 1,
+          "startCol": 8,
+          "endLine": 3,
+          "endCol": 2
+        },
+        "signature": "function ok(): number"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "CALLS:sym:src/app.ts#App.run:method->:sym:src/auth/service.ts#AuthService.login:method",
+      "type": "CALLS",
+      "src": "sym:src/app.ts#App.run:method",
+      "dst": "sym:src/auth/service.ts#AuthService.login:method",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "callSite": {
+          "startLine": 12,
+          "startCol": 26,
+          "endLine": 12,
+          "endCol": 59
+        },
+        "resolved": true,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "CALLS:sym:src/app.ts#App.run:method->:sym:src/util/logger.ts#Logger.info:method",
+      "type": "CALLS",
+      "src": "sym:src/app.ts#App.run:method",
+      "dst": "sym:src/util/logger.ts#Logger.info:method",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "callSite": {
+          "startLine": 12,
+          "startCol": 5,
+          "endLine": 12,
+          "endCol": 61
+        },
+        "resolved": true,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "CALLS:sym:src/auth/service.ts#AuthService.login:method->:sym:src/auth/crypto.ts#hashPassword:function",
+      "type": "CALLS",
+      "src": "sym:src/auth/service.ts#AuthService.login:method",
+      "dst": "sym:src/auth/crypto.ts#hashPassword:function",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "callSite": {
+          "startLine": 11,
+          "startCol": 26,
+          "endLine": 11,
+          "endCol": 60
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "CALLS:sym:src/auth/service.ts#AuthService.login:method->:sym:src/auth/service.ts#AuthService.validate:method",
+      "type": "CALLS",
+      "src": "sym:src/auth/service.ts#AuthService.login:method",
+      "dst": "sym:src/auth/service.ts#AuthService.validate:method",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "callSite": {
+          "startLine": 11,
+          "startCol": 12,
+          "endLine": 11,
+          "endCol": 61
+        },
+        "resolved": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "id": "CALLS:sym:src/legacy.js#legacyReport:function->:sym:src/util/format.ts#formatDate:function",
+      "type": "CALLS",
+      "src": "sym:src/legacy.js#legacyReport:function",
+      "dst": "sym:src/util/format.ts#formatDate:function",
+      "file_id": "file:src/legacy.js",
+      "props": {
+        "callSite": {
+          "startLine": 5,
+          "startCol": 24,
+          "endLine": 5,
+          "endCol": 40
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "CALLS:sym:src/models/account.ts#Account.audit:method->:sym:src/models/account.ts#Account.describe:method",
+      "type": "CALLS",
+      "src": "sym:src/models/account.ts#Account.audit:method",
+      "dst": "sym:src/models/account.ts#Account.describe:method",
+      "file_id": "file:src/models/account.ts",
+      "props": {
+        "callSite": {
+          "startLine": 14,
+          "startCol": 5,
+          "endLine": 14,
+          "endCol": 20
+        },
+        "resolved": true,
+        "confidence": 0.95
+      }
+    },
+    {
+      "id": "CALLS:sym:src/util/format.ts#formatDate:function->:sym:src/util/format.ts#pad:function",
+      "type": "CALLS",
+      "src": "sym:src/util/format.ts#formatDate:function",
+      "dst": "sym:src/util/format.ts#pad:function",
+      "file_id": "file:src/util/format.ts",
+      "props": {
+        "callSite": {
+          "startLine": 8,
+          "startCol": 28,
+          "endLine": 8,
+          "endCol": 49
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "CONTAINS:dir:data->:file:data/config.json",
+      "type": "CONTAINS",
+      "src": "dir:data",
+      "dst": "file:data/config.json"
+    },
+    {
+      "id": "CONTAINS:dir:src->:dir:src/auth",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "dir:src/auth"
+    },
+    {
+      "id": "CONTAINS:dir:src->:dir:src/models",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "dir:src/models"
+    },
+    {
+      "id": "CONTAINS:dir:src->:dir:src/util",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "dir:src/util"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/app.ts",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/app.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/boot.ts",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/boot.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/broken.ts",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/broken.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/index.ts",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/index.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/legacy.js",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/legacy.js"
+    },
+    {
+      "id": "CONTAINS:dir:src->:file:src/wip.ts",
+      "type": "CONTAINS",
+      "src": "dir:src",
+      "dst": "file:src/wip.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/auth->:file:src/auth/crypto.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/auth",
+      "dst": "file:src/auth/crypto.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/auth->:file:src/auth/service.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/auth",
+      "dst": "file:src/auth/service.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/models->:file:src/models/account.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/models",
+      "dst": "file:src/models/account.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/models->:file:src/models/base.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/models",
+      "dst": "file:src/models/base.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/models->:file:src/models/user.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/models",
+      "dst": "file:src/models/user.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/util->:file:src/util/format.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/util",
+      "dst": "file:src/util/format.ts"
+    },
+    {
+      "id": "CONTAINS:dir:src/util->:file:src/util/logger.ts",
+      "type": "CONTAINS",
+      "src": "dir:src/util",
+      "dst": "file:src/util/logger.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/app.ts->:mod:src/app.ts",
+      "type": "CONTAINS",
+      "src": "file:src/app.ts",
+      "dst": "mod:src/app.ts",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/auth/crypto.ts->:mod:src/auth/crypto.ts",
+      "type": "CONTAINS",
+      "src": "file:src/auth/crypto.ts",
+      "dst": "mod:src/auth/crypto.ts",
+      "file_id": "file:src/auth/crypto.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/auth/service.ts->:mod:src/auth/service.ts",
+      "type": "CONTAINS",
+      "src": "file:src/auth/service.ts",
+      "dst": "mod:src/auth/service.ts",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/boot.ts->:mod:src/boot.ts",
+      "type": "CONTAINS",
+      "src": "file:src/boot.ts",
+      "dst": "mod:src/boot.ts",
+      "file_id": "file:src/boot.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/broken.ts->:mod:src/broken.ts",
+      "type": "CONTAINS",
+      "src": "file:src/broken.ts",
+      "dst": "mod:src/broken.ts",
+      "file_id": "file:src/broken.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/index.ts->:mod:src/index.ts",
+      "type": "CONTAINS",
+      "src": "file:src/index.ts",
+      "dst": "mod:src/index.ts",
+      "file_id": "file:src/index.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/legacy.js->:mod:src/legacy.js",
+      "type": "CONTAINS",
+      "src": "file:src/legacy.js",
+      "dst": "mod:src/legacy.js",
+      "file_id": "file:src/legacy.js"
+    },
+    {
+      "id": "CONTAINS:file:src/models/account.ts->:mod:src/models/account.ts",
+      "type": "CONTAINS",
+      "src": "file:src/models/account.ts",
+      "dst": "mod:src/models/account.ts",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/models/base.ts->:mod:src/models/base.ts",
+      "type": "CONTAINS",
+      "src": "file:src/models/base.ts",
+      "dst": "mod:src/models/base.ts",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/models/user.ts->:mod:src/models/user.ts",
+      "type": "CONTAINS",
+      "src": "file:src/models/user.ts",
+      "dst": "mod:src/models/user.ts",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/util/format.ts->:mod:src/util/format.ts",
+      "type": "CONTAINS",
+      "src": "file:src/util/format.ts",
+      "dst": "mod:src/util/format.ts",
+      "file_id": "file:src/util/format.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/util/logger.ts->:mod:src/util/logger.ts",
+      "type": "CONTAINS",
+      "src": "file:src/util/logger.ts",
+      "dst": "mod:src/util/logger.ts",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "CONTAINS:file:src/wip.ts->:mod:src/wip.ts",
+      "type": "CONTAINS",
+      "src": "file:src/wip.ts",
+      "dst": "mod:src/wip.ts",
+      "file_id": "file:src/wip.ts"
+    },
+    {
+      "id": "CONTAINS:repo:ts-small->:dir:data",
+      "type": "CONTAINS",
+      "src": "repo:ts-small",
+      "dst": "dir:data"
+    },
+    {
+      "id": "CONTAINS:repo:ts-small->:dir:src",
+      "type": "CONTAINS",
+      "src": "repo:ts-small",
+      "dst": "dir:src"
+    },
+    {
+      "id": "CONTAINS:repo:ts-small->:file:README.md",
+      "type": "CONTAINS",
+      "src": "repo:ts-small",
+      "dst": "file:README.md"
+    },
+    {
+      "id": "CONTAINS:repo:ts-small->:file:package.json",
+      "type": "CONTAINS",
+      "src": "repo:ts-small",
+      "dst": "file:package.json"
+    },
+    {
+      "id": "CONTAINS:repo:ts-small->:file:tsconfig.json",
+      "type": "CONTAINS",
+      "src": "repo:ts-small",
+      "dst": "file:tsconfig.json"
+    },
+    {
+      "id": "DECLARES:mod:src/app.ts->:sym:src/app.ts#App.auth:field",
+      "type": "DECLARES",
+      "src": "mod:src/app.ts",
+      "dst": "sym:src/app.ts#App.auth:field",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/app.ts->:sym:src/app.ts#App.constructor:constructor",
+      "type": "DECLARES",
+      "src": "mod:src/app.ts",
+      "dst": "sym:src/app.ts#App.constructor:constructor",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/app.ts->:sym:src/app.ts#App.run:method",
+      "type": "DECLARES",
+      "src": "mod:src/app.ts",
+      "dst": "sym:src/app.ts#App.run:method",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/app.ts->:sym:src/app.ts#App:class",
+      "type": "DECLARES",
+      "src": "mod:src/app.ts",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/crypto.ts->:sym:src/auth/crypto.ts#ROUNDS:constant",
+      "type": "DECLARES",
+      "src": "mod:src/auth/crypto.ts",
+      "dst": "sym:src/auth/crypto.ts#ROUNDS:constant",
+      "file_id": "file:src/auth/crypto.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/crypto.ts->:sym:src/auth/crypto.ts#hashPassword:function",
+      "type": "DECLARES",
+      "src": "mod:src/auth/crypto.ts",
+      "dst": "sym:src/auth/crypto.ts#hashPassword:function",
+      "file_id": "file:src/auth/crypto.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/service.ts->:sym:src/auth/service.ts#AUTH_VERSION:constant",
+      "type": "DECLARES",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AUTH_VERSION:constant",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/service.ts->:sym:src/auth/service.ts#AuthService.constructor:constructor",
+      "type": "DECLARES",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AuthService.constructor:constructor",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/service.ts->:sym:src/auth/service.ts#AuthService.login:method",
+      "type": "DECLARES",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AuthService.login:method",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/service.ts->:sym:src/auth/service.ts#AuthService.validate:method",
+      "type": "DECLARES",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AuthService.validate:method",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/auth/service.ts->:sym:src/auth/service.ts#AuthService:class",
+      "type": "DECLARES",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/boot.ts->:sym:src/boot.ts#boot:function",
+      "type": "DECLARES",
+      "src": "mod:src/boot.ts",
+      "dst": "sym:src/boot.ts#boot:function",
+      "file_id": "file:src/boot.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/broken.ts->:sym:src/broken.ts#useMissing:function",
+      "type": "DECLARES",
+      "src": "mod:src/broken.ts",
+      "dst": "sym:src/broken.ts#useMissing:function",
+      "file_id": "file:src/broken.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/legacy.js->:sym:src/legacy.js#legacyReport:function",
+      "type": "DECLARES",
+      "src": "mod:src/legacy.js",
+      "dst": "sym:src/legacy.js#legacyReport:function",
+      "file_id": "file:src/legacy.js"
+    },
+    {
+      "id": "DECLARES:mod:src/models/account.ts->:sym:src/models/account.ts#Account.audit:method",
+      "type": "DECLARES",
+      "src": "mod:src/models/account.ts",
+      "dst": "sym:src/models/account.ts#Account.audit:method",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/account.ts->:sym:src/models/account.ts#Account.constructor:constructor",
+      "type": "DECLARES",
+      "src": "mod:src/models/account.ts",
+      "dst": "sym:src/models/account.ts#Account.constructor:constructor",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/account.ts->:sym:src/models/account.ts#Account.describe:method",
+      "type": "DECLARES",
+      "src": "mod:src/models/account.ts",
+      "dst": "sym:src/models/account.ts#Account.describe:method",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/account.ts->:sym:src/models/account.ts#Account:class",
+      "type": "DECLARES",
+      "src": "mod:src/models/account.ts",
+      "dst": "sym:src/models/account.ts#Account:class",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/base.ts->:sym:src/models/base.ts#Auditable.audit:method",
+      "type": "DECLARES",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Auditable.audit:method",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/base.ts->:sym:src/models/base.ts#Auditable:interface",
+      "type": "DECLARES",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Auditable:interface",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/base.ts->:sym:src/models/base.ts#Entity.describe:method",
+      "type": "DECLARES",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Entity.describe:method",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/base.ts->:sym:src/models/base.ts#Entity:class",
+      "type": "DECLARES",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Entity:class",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#Role.Admin:enumMember",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#Role.Admin:enumMember",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#Role.Member:enumMember",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#Role.Member:enumMember",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#Role:enum",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#Role:enum",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#User.email:property",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#User.email:property",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#User.id:property",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#User.id:property",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#User.name:property",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#User.name:property",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#User:interface",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/models/user.ts->:sym:src/models/user.ts#UserId:typeAlias",
+      "type": "DECLARES",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#UserId:typeAlias",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/format.ts->:sym:src/util/format.ts#formatDate:function",
+      "type": "DECLARES",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#formatDate:function",
+      "file_id": "file:src/util/format.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function",
+      "type": "DECLARES",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function",
+      "file_id": "file:src/util/format.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function:1",
+      "type": "DECLARES",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function:1",
+      "file_id": "file:src/util/format.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function:2",
+      "type": "DECLARES",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function:2",
+      "file_id": "file:src/util/format.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/logger.ts->:sym:src/util/logger.ts#Logger.info:method",
+      "type": "DECLARES",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#Logger.info:method",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/logger.ts->:sym:src/util/logger.ts#Logger.warn:method",
+      "type": "DECLARES",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#Logger.warn:method",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/logger.ts->:sym:src/util/logger.ts#Logger:class",
+      "type": "DECLARES",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/util/logger.ts->:sym:src/util/logger.ts#defaultLogger:constant",
+      "type": "DECLARES",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#defaultLogger:constant",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "DECLARES:mod:src/wip.ts->:sym:src/wip.ts#ok:function",
+      "type": "DECLARES",
+      "src": "mod:src/wip.ts",
+      "dst": "sym:src/wip.ts#ok:function",
+      "file_id": "file:src/wip.ts"
+    },
+    {
+      "id": "EXPORTS:mod:src/app.ts->:sym:src/app.ts#App:class",
+      "type": "EXPORTS",
+      "src": "mod:src/app.ts",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "exportName": "App"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/auth/crypto.ts->:sym:src/auth/crypto.ts#ROUNDS:constant",
+      "type": "EXPORTS",
+      "src": "mod:src/auth/crypto.ts",
+      "dst": "sym:src/auth/crypto.ts#ROUNDS:constant",
+      "file_id": "file:src/auth/crypto.ts",
+      "props": {
+        "exportName": "ROUNDS"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/auth/crypto.ts->:sym:src/auth/crypto.ts#hashPassword:function",
+      "type": "EXPORTS",
+      "src": "mod:src/auth/crypto.ts",
+      "dst": "sym:src/auth/crypto.ts#hashPassword:function",
+      "file_id": "file:src/auth/crypto.ts",
+      "props": {
+        "exportName": "hashPassword"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/auth/service.ts->:sym:src/auth/service.ts#AUTH_VERSION:constant",
+      "type": "EXPORTS",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AUTH_VERSION:constant",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "exportName": "AUTH_VERSION"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/auth/service.ts->:sym:src/auth/service.ts#AuthService:class",
+      "type": "EXPORTS",
+      "src": "mod:src/auth/service.ts",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "exportName": "AuthService"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/boot.ts->:sym:src/boot.ts#boot:function",
+      "type": "EXPORTS",
+      "src": "mod:src/boot.ts",
+      "dst": "sym:src/boot.ts#boot:function",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "exportName": "boot"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/broken.ts->:sym:src/broken.ts#useMissing:function",
+      "type": "EXPORTS",
+      "src": "mod:src/broken.ts",
+      "dst": "sym:src/broken.ts#useMissing:function",
+      "file_id": "file:src/broken.ts",
+      "props": {
+        "exportName": "useMissing"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/legacy.js->:sym:src/legacy.js#legacyReport:function",
+      "type": "EXPORTS",
+      "src": "mod:src/legacy.js",
+      "dst": "sym:src/legacy.js#legacyReport:function",
+      "file_id": "file:src/legacy.js",
+      "props": {
+        "exportName": "legacyReport"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/account.ts->:sym:src/models/account.ts#Account:class",
+      "type": "EXPORTS",
+      "src": "mod:src/models/account.ts",
+      "dst": "sym:src/models/account.ts#Account:class",
+      "file_id": "file:src/models/account.ts",
+      "props": {
+        "exportName": "Account"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/base.ts->:sym:src/models/base.ts#Auditable:interface",
+      "type": "EXPORTS",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Auditable:interface",
+      "file_id": "file:src/models/base.ts",
+      "props": {
+        "exportName": "Auditable"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/base.ts->:sym:src/models/base.ts#Entity:class",
+      "type": "EXPORTS",
+      "src": "mod:src/models/base.ts",
+      "dst": "sym:src/models/base.ts#Entity:class",
+      "file_id": "file:src/models/base.ts",
+      "props": {
+        "exportName": "Entity"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/user.ts->:sym:src/models/user.ts#Role:enum",
+      "type": "EXPORTS",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#Role:enum",
+      "file_id": "file:src/models/user.ts",
+      "props": {
+        "exportName": "Role"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/user.ts->:sym:src/models/user.ts#User:interface",
+      "type": "EXPORTS",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/models/user.ts",
+      "props": {
+        "exportName": "User"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/models/user.ts->:sym:src/models/user.ts#UserId:typeAlias",
+      "type": "EXPORTS",
+      "src": "mod:src/models/user.ts",
+      "dst": "sym:src/models/user.ts#UserId:typeAlias",
+      "file_id": "file:src/models/user.ts",
+      "props": {
+        "exportName": "UserId"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/format.ts->:sym:src/util/format.ts#formatDate:function",
+      "type": "EXPORTS",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#formatDate:function",
+      "file_id": "file:src/util/format.ts",
+      "props": {
+        "exportName": "formatDate"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function",
+      "type": "EXPORTS",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function",
+      "file_id": "file:src/util/format.ts",
+      "props": {
+        "exportName": "pad"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function:1",
+      "type": "EXPORTS",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function:1",
+      "file_id": "file:src/util/format.ts",
+      "props": {
+        "exportName": "pad"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/format.ts->:sym:src/util/format.ts#pad:function:2",
+      "type": "EXPORTS",
+      "src": "mod:src/util/format.ts",
+      "dst": "sym:src/util/format.ts#pad:function:2",
+      "file_id": "file:src/util/format.ts",
+      "props": {
+        "exportName": "pad"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/logger.ts->:sym:src/util/logger.ts#Logger:class",
+      "type": "EXPORTS",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/util/logger.ts",
+      "props": {
+        "exportName": "Logger"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/util/logger.ts->:sym:src/util/logger.ts#defaultLogger:constant",
+      "type": "EXPORTS",
+      "src": "mod:src/util/logger.ts",
+      "dst": "sym:src/util/logger.ts#defaultLogger:constant",
+      "file_id": "file:src/util/logger.ts",
+      "props": {
+        "exportName": "defaultLogger"
+      }
+    },
+    {
+      "id": "EXPORTS:mod:src/wip.ts->:sym:src/wip.ts#ok:function",
+      "type": "EXPORTS",
+      "src": "mod:src/wip.ts",
+      "dst": "sym:src/wip.ts#ok:function",
+      "file_id": "file:src/wip.ts",
+      "props": {
+        "exportName": "ok"
+      }
+    },
+    {
+      "id": "EXTENDS:sym:src/models/account.ts#Account:class->:sym:src/models/base.ts#Entity:class",
+      "type": "EXTENDS",
+      "src": "sym:src/models/account.ts#Account:class",
+      "dst": "sym:src/models/base.ts#Entity:class",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "IMPLEMENTS:sym:src/models/account.ts#Account:class->:sym:src/models/base.ts#Auditable:interface",
+      "type": "IMPLEMENTS",
+      "src": "sym:src/models/account.ts#Account:class",
+      "dst": "sym:src/models/base.ts#Auditable:interface",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "IMPORTS:mod:src/app.ts->:mod:src/auth/service.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/app.ts",
+      "dst": "mod:src/auth/service.ts",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "specifier": "./auth/service",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/app.ts->:mod:src/util/logger.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/app.ts",
+      "dst": "mod:src/util/logger.ts",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "specifier": "./util/logger",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/auth/crypto.ts->:pkg:node:crypto",
+      "type": "IMPORTS",
+      "src": "mod:src/auth/crypto.ts",
+      "dst": "pkg:node:crypto",
+      "file_id": "file:src/auth/crypto.ts",
+      "props": {
+        "specifier": "node:crypto",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/auth/service.ts->:mod:src/auth/crypto.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/auth/service.ts",
+      "dst": "mod:src/auth/crypto.ts",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "specifier": "./crypto",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/auth/service.ts->:mod:src/models/user.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/auth/service.ts",
+      "dst": "mod:src/models/user.ts",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "specifier": "@models/user",
+        "importKind": "typeOnly",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/boot.ts->:mod:src/index.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/boot.ts",
+      "dst": "mod:src/index.ts",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "specifier": "./index",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/boot.ts->:mod:src/util/logger.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/boot.ts",
+      "dst": "mod:src/util/logger.ts",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "specifier": "./util/logger",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/index.ts->:mod:src/app.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/index.ts",
+      "dst": "mod:src/app.ts",
+      "file_id": "file:src/index.ts",
+      "props": {
+        "specifier": "./app",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/index.ts->:mod:src/models/user.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/index.ts",
+      "dst": "mod:src/models/user.ts",
+      "file_id": "file:src/index.ts",
+      "props": {
+        "specifier": "./models/user",
+        "importKind": "namespace",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/index.ts->:mod:src/util/logger.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/index.ts",
+      "dst": "mod:src/util/logger.ts",
+      "file_id": "file:src/index.ts",
+      "props": {
+        "specifier": "./util/logger",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/legacy.js->:mod:src/util/format.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/legacy.js",
+      "dst": "mod:src/util/format.ts",
+      "file_id": "file:src/legacy.js",
+      "props": {
+        "specifier": "./util/format.js",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/legacy.js->:pkg:lodash@^4.17.21",
+      "type": "IMPORTS",
+      "src": "mod:src/legacy.js",
+      "dst": "pkg:lodash@^4.17.21",
+      "file_id": "file:src/legacy.js",
+      "props": {
+        "specifier": "lodash/merge",
+        "importKind": "default",
+        "resolved": true
+      }
+    },
+    {
+      "id": "IMPORTS:mod:src/models/account.ts->:mod:src/models/base.ts",
+      "type": "IMPORTS",
+      "src": "mod:src/models/account.ts",
+      "dst": "mod:src/models/base.ts",
+      "file_id": "file:src/models/account.ts",
+      "props": {
+        "specifier": "./base",
+        "importKind": "named",
+        "resolved": true
+      }
+    },
+    {
+      "id": "INSTANTIATES:sym:src/app.ts#App.constructor:constructor->:sym:src/auth/service.ts#AuthService:class",
+      "type": "INSTANTIATES",
+      "src": "sym:src/app.ts#App.constructor:constructor",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "site": {
+          "startLine": 8,
+          "startCol": 17,
+          "endLine": 8,
+          "endCol": 40
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "INSTANTIATES:sym:src/boot.ts#boot:function->:sym:src/app.ts#App:class",
+      "type": "INSTANTIATES",
+      "src": "sym:src/boot.ts#boot:function",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "site": {
+          "startLine": 5,
+          "startCol": 15,
+          "endLine": 5,
+          "endCol": 36
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "INSTANTIATES:sym:src/boot.ts#boot:function->:sym:src/util/logger.ts#Logger:class",
+      "type": "INSTANTIATES",
+      "src": "sym:src/boot.ts#boot:function",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "site": {
+          "startLine": 5,
+          "startCol": 23,
+          "endLine": 5,
+          "endCol": 35
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "INSTANTIATES:sym:src/util/logger.ts#defaultLogger:constant->:sym:src/util/logger.ts#Logger:class",
+      "type": "INSTANTIATES",
+      "src": "sym:src/util/logger.ts#defaultLogger:constant",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/util/logger.ts",
+      "props": {
+        "site": {
+          "startLine": 11,
+          "startCol": 30,
+          "endLine": 11,
+          "endCol": 42
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "MEMBER_OF:sym:src/app.ts#App.auth:field->:sym:src/app.ts#App:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/app.ts#App.auth:field",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/app.ts#App.constructor:constructor->:sym:src/app.ts#App:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/app.ts#App.constructor:constructor",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/app.ts#App.run:method->:sym:src/app.ts#App:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/app.ts#App.run:method",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/app.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/auth/service.ts#AuthService.constructor:constructor->:sym:src/auth/service.ts#AuthService:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/auth/service.ts#AuthService.constructor:constructor",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/auth/service.ts#AuthService.login:method->:sym:src/auth/service.ts#AuthService:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/auth/service.ts#AuthService.login:method",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/auth/service.ts#AuthService.validate:method->:sym:src/auth/service.ts#AuthService:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/auth/service.ts#AuthService.validate:method",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/auth/service.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/account.ts#Account.audit:method->:sym:src/models/account.ts#Account:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/account.ts#Account.audit:method",
+      "dst": "sym:src/models/account.ts#Account:class",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/account.ts#Account.constructor:constructor->:sym:src/models/account.ts#Account:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/account.ts#Account.constructor:constructor",
+      "dst": "sym:src/models/account.ts#Account:class",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/account.ts#Account.describe:method->:sym:src/models/account.ts#Account:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/account.ts#Account.describe:method",
+      "dst": "sym:src/models/account.ts#Account:class",
+      "file_id": "file:src/models/account.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/base.ts#Auditable.audit:method->:sym:src/models/base.ts#Auditable:interface",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/base.ts#Auditable.audit:method",
+      "dst": "sym:src/models/base.ts#Auditable:interface",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/base.ts#Entity.describe:method->:sym:src/models/base.ts#Entity:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/base.ts#Entity.describe:method",
+      "dst": "sym:src/models/base.ts#Entity:class",
+      "file_id": "file:src/models/base.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/user.ts#Role.Admin:enumMember->:sym:src/models/user.ts#Role:enum",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/user.ts#Role.Admin:enumMember",
+      "dst": "sym:src/models/user.ts#Role:enum",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/user.ts#Role.Member:enumMember->:sym:src/models/user.ts#Role:enum",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/user.ts#Role.Member:enumMember",
+      "dst": "sym:src/models/user.ts#Role:enum",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/user.ts#User.email:property->:sym:src/models/user.ts#User:interface",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/user.ts#User.email:property",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/user.ts#User.id:property->:sym:src/models/user.ts#User:interface",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/user.ts#User.id:property",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/models/user.ts#User.name:property->:sym:src/models/user.ts#User:interface",
+      "type": "MEMBER_OF",
+      "src": "sym:src/models/user.ts#User.name:property",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/models/user.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/util/logger.ts#Logger.info:method->:sym:src/util/logger.ts#Logger:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/util/logger.ts#Logger.info:method",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "MEMBER_OF:sym:src/util/logger.ts#Logger.warn:method->:sym:src/util/logger.ts#Logger:class",
+      "type": "MEMBER_OF",
+      "src": "sym:src/util/logger.ts#Logger.warn:method",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/util/logger.ts"
+    },
+    {
+      "id": "REFERENCES:sym:src/app.ts#App.auth:field->:sym:src/auth/service.ts#AuthService:class",
+      "type": "REFERENCES",
+      "src": "sym:src/app.ts#App.auth:field",
+      "dst": "sym:src/auth/service.ts#AuthService:class",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "site": {
+          "startLine": 5,
+          "startCol": 26,
+          "endLine": 5,
+          "endCol": 37
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "REFERENCES:sym:src/app.ts#App.constructor:constructor->:sym:src/util/logger.ts#Logger:class",
+      "type": "REFERENCES",
+      "src": "sym:src/app.ts#App.constructor:constructor",
+      "dst": "sym:src/util/logger.ts#Logger:class",
+      "file_id": "file:src/app.ts",
+      "props": {
+        "site": {
+          "startLine": 7,
+          "startCol": 37,
+          "endLine": 7,
+          "endCol": 43
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "REFERENCES:sym:src/auth/service.ts#AuthService.login:method->:sym:src/models/user.ts#User:interface",
+      "type": "REFERENCES",
+      "src": "sym:src/auth/service.ts#AuthService.login:method",
+      "dst": "sym:src/models/user.ts#User:interface",
+      "file_id": "file:src/auth/service.ts",
+      "props": {
+        "site": {
+          "startLine": 10,
+          "startCol": 17,
+          "endLine": 10,
+          "endCol": 21
+        },
+        "resolved": true
+      }
+    },
+    {
+      "id": "REFERENCES:sym:src/boot.ts#boot:function->:sym:src/app.ts#App:class",
+      "type": "REFERENCES",
+      "src": "sym:src/boot.ts#boot:function",
+      "dst": "sym:src/app.ts#App:class",
+      "file_id": "file:src/boot.ts",
+      "props": {
+        "site": {
+          "startLine": 4,
+          "startCol": 25,
+          "endLine": 4,
+          "endCol": 28
+        },
+        "resolved": true
+      }
+    }
+  ]
+}

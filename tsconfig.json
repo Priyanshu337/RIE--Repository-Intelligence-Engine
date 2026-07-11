@@ -1,0 +1,35 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/contracts"
+    },
+    {
+      "path": "packages/testkit"
+    },
+    {
+      "path": "packages/graph-store-sqlite"
+    },
+    {
+      "path": "packages/lang-typescript"
+    },
+    {
+      "path": "packages/lang-python"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/plugin-host"
+    },
+    {
+      "path": "packages/plugin-ai-context"
+    },
+    {
+      "path": "packages/plugin-report"
+    },
+    {
+      "path": "apps/cli"
+    }
+  ]
+}

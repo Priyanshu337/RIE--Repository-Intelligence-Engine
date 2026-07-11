@@ -1,0 +1,76 @@
+# Repository report: ts-small
+
+## Overview
+
+- 77 nodes, 143 edges
+- Languages: javascript, typescript
+- Nodes by label:
+  - Directory: 5
+  - File: 17
+  - Module: 13
+  - Package: 2
+  - Repository: 1
+  - Symbol: 39
+- Edges by type:
+  - CALLS: 7
+  - CONTAINS: 35
+  - DECLARES: 39
+  - EXPORTS: 21
+  - EXTENDS: 1
+  - IMPLEMENTS: 1
+  - IMPORTS: 13
+  - INSTANTIATES: 4
+  - MEMBER_OF: 18
+  - REFERENCES: 4
+
+## Top hubs
+
+- `src/models/user.ts` (Module) — degree 14 (3 in / 11 out)
+- `src/auth/service.ts` (Module) — degree 11 (2 in / 9 out)
+- `src/util/format.ts` (Module) — degree 10 (2 in / 8 out)
+- `src/util/logger.ts` (Module) — degree 10 (4 in / 6 out)
+- `src/app.ts` (Module) — degree 9 (2 in / 7 out)
+- `src/models/base.ts` (Module) — degree 8 (2 in / 6 out)
+- `src/auth/crypto.ts` (Module) — degree 7 (2 in / 5 out)
+- `src/models/account.ts` (Module) — degree 7 (1 in / 6 out)
+- `App` (Symbol) — degree 7 (7 in / 0 out)
+- `AuthService` (Symbol) — degree 7 (7 in / 0 out)
+
+## Module clusters
+
+- **src/models/user.ts** (7 modules)
+  - src/models/user.ts
+  - src/auth/service.ts
+  - src/util/logger.ts
+  - src/app.ts
+  - src/auth/crypto.ts
+  - src/boot.ts
+  - … 1 more
+- **src/models/base.ts** (2 modules)
+  - src/models/base.ts
+  - src/models/account.ts
+- **src/util/format.ts** (2 modules)
+  - src/util/format.ts
+  - src/legacy.js
+- **src/broken.ts** (1 modules)
+  - src/broken.ts
+- **src/wip.ts** (1 modules)
+  - src/wip.ts
+
+## Entry points
+
+- src/boot.ts
+- src/legacy.js
+- src/models/account.ts
+
+## Unresolved hotspots
+
+_None — every recorded edge is resolved (unresolvable references become diagnostics, never edges)._
+
+## Suggested next steps
+
+- `rie query 'callers of App depth 2'`
+- `rie query 'importers of src/models/user.ts'`
+- `rie context --for "src/models/user.ts"`
+- `rie query 'symbols where kind=class'`
+- `rie graph stats`

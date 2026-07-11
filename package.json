@@ -1,0 +1,32 @@
+{
+  "name": "repository-intelligence-engine",
+  "private": true,
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2+sha512.41872f037ad22f7348e3b1debbaf7e867cfd448f2726d9cf74c08f19507c31d2c8e7a11525b983febc2df640b5438dee6023ebb1f84ed43cc2d654d2bc326264",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "test:property": "turbo run test:property",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "turbo run typecheck",
+    "boundaries": "dependency-cruiser --config .dependency-cruiser.cjs --output-type err packages/*/src apps/*/src",
+    "license-check": "bash scripts/license-check.sh",
+    "verify:install": "bash scripts/verify-install.sh",
+    "rie": "node ./apps/cli/dist/src/index.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.2",
+    "@types/node": "^26.1.0",
+    "dependency-cruiser": "^18.0.0",
+    "turbo": "^2.10.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}
