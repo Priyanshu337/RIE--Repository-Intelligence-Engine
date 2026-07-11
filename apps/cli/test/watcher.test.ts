@@ -97,4 +97,28 @@ describe("createRefreshScheduler", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(run).not.toHaveBeenCalled();
   });
+
+  test("close during an in-flight run drops the queued follow-up (intentional: freshness-on-read heals it)", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolvePromise) => {
+      release = resolvePromise;
+    });
+    let calls = 0;
+    const run = vi.fn(async () => {
+      calls++;
+      if (calls === 1) await gate;
+    });
+    const scheduler = createRefreshScheduler({ debounceMs: 300, run, onError: () => {} });
+
+    scheduler.notify();
+    await vi.advanceTimersByTimeAsync(300); // first run starts, blocked on gate
+    scheduler.notify();
+    await vi.advanceTimersByTimeAsync(300); // queues a follow-up (dirty)
+    expect(run).toHaveBeenCalledTimes(1);
+
+    release();
+    await scheduler.close(); // close races the dirty flag — follow-up must NOT run
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
 });

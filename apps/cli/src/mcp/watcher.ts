@@ -11,7 +11,12 @@
 export interface RefreshScheduler {
   /** a relevant file event arrived — (re)start the quiet window */
   notify(): void;
-  /** clear any pending window and await an in-flight run */
+  /**
+   * Clear any pending window and await an in-flight run. A follow-up
+   * queued by mid-run events is deliberately dropped: shutdown stays
+   * fast, and freshness-on-read (FR-cli-3) heals any staleness on the
+   * next graph-consuming command.
+   */
   close(): Promise<void>;
 }
 
