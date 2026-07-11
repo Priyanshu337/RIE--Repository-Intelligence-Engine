@@ -3,8 +3,11 @@
  * N events in a window → 1 rescan; events mid-scan → exactly one queued
  * follow-up; failures are fail-open; close clears pending work.
  */
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createRefreshScheduler } from "../src/mcp/watcher.js";
+import { createRefreshScheduler, startWatcher } from "../src/mcp/watcher.js";
 
 describe("createRefreshScheduler", () => {
   beforeEach(() => {
@@ -121,4 +124,67 @@ describe("createRefreshScheduler", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(run).toHaveBeenCalledTimes(1);
   });
+});
+
+async function waitFor(predicate: () => boolean, timeoutMs = 5000): Promise<void> {
+  const start = Date.now();
+  while (!predicate()) {
+    if (Date.now() - start > timeoutMs) throw new Error("waitFor: timed out");
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 25));
+  }
+}
+
+describe("startWatcher (real fs events)", () => {
+  test("a file change triggers rescan; excluded paths and .rie/ do not", async () => {
+    const root = await mkdtemp(join(tmpdir(), "rie-watch-"));
+    let rescans = 0;
+    const watcher = startWatcher({
+      root,
+      debounceMs: 50,
+      getExclude: () => ["vendor/**"],
+      rescan: async () => {
+        rescans++;
+      },
+    });
+    expect(watcher).toBeDefined();
+    try {
+      await mkdir(join(root, ".rie"), { recursive: true });
+      await mkdir(join(root, "vendor"), { recursive: true });
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 200));
+      const baseline = rescans; // dir-creation events may have fired; measure from here
+
+      // excluded events: no NEW rescan
+      await writeFile(join(root, ".rie", "graph.db"), "x", "utf8");
+      await writeFile(join(root, "vendor", "lib.js"), "x", "utf8");
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 300));
+      expect(rescans).toBe(baseline);
+
+      // a relevant event: exactly one more
+      await writeFile(join(root, "app.ts"), "export const x = 1;\n", "utf8");
+      await waitFor(() => rescans === baseline + 1);
+    } finally {
+      await watcher?.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("a change to .rieignore itself triggers a rescan", async () => {
+    const root = await mkdtemp(join(tmpdir(), "rie-watch-"));
+    let rescans = 0;
+    const watcher = startWatcher({
+      root,
+      debounceMs: 50,
+      getExclude: () => [],
+      rescan: async () => {
+        rescans++;
+      },
+    });
+    try {
+      await writeFile(join(root, ".rieignore"), "vendor/\n", "utf8");
+      await waitFor(() => rescans >= 1);
+    } finally {
+      await watcher?.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 15_000);
 });
