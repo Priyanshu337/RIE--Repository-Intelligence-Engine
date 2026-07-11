@@ -29,7 +29,7 @@ Usage:
   rie graph stats [path] [options]
   rie graph path <a> <b> [path] [options]
   rie graph show <ref> [path] [options]
-  rie serve --mcp [path]
+  rie serve --mcp [path] [--no-watch] [--debounce <ms>]
 
 Commands:
   scan [path]         Scan a repository, build + persist its knowledge graph
@@ -39,7 +39,7 @@ Commands:
   graph stats [path]  Node/edge counts and top hubs of the persisted graph
   graph path <a> <b>  Shortest path between two nodes (id, symbol, or module)
   graph show <ref>    One node in detail: fields + neighbors by edge type
-  serve --mcp [path]  Serve the graph to AI assistants over MCP stdio
+  serve --mcp [path]  Serve the graph over MCP stdio; watches the repo and live-refreshes (--no-watch to disable)
   plugins <sub>       List or run plugins incl. config extensions (list|run <name>)
   install             Install RIE into AI assistants (--platform <id> | --all | --list | --check)
   uninstall           Reverse an install (byte-identical restore)
