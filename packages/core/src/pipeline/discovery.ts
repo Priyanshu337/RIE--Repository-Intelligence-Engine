@@ -103,7 +103,7 @@ export async function discoverFiles(
       } catch (error) {
         return {
           diagnostic: {
-            code: "RIE1003",
+            code: "RIE1004",
             severity: "warning",
             message: `Cannot read file: ${candidate.rel} (${error instanceof Error ? error.message : String(error)})`,
             file: candidate.rel,
