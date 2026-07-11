@@ -28,6 +28,7 @@ import { discoverFiles } from "../pipeline/discovery.js";
 import { linkImports } from "../pipeline/link.js";
 import { linkPackages, type ManifestInfo } from "../pipeline/packages.js";
 import { mapWithConcurrency } from "../pipeline/pool.js";
+import { loadRieignore } from "../pipeline/rieignore.js";
 import { linkSemantics } from "../pipeline/semantics.js";
 import { type PathAliases, parseTsconfigAliases } from "../pipeline/tsconfig.js";
 
@@ -44,7 +45,7 @@ export interface ScanOptions {
   cacheDir?: string;
   /** ignore cached facts (cold rebuild) while still refreshing the cache */
   force?: boolean;
-  /** discovery exclude patterns (dir prefixes, extension globs, exact paths) — analysis-affecting, in the cache key */
+  /** discovery exclude patterns (dir prefixes, extension globs, exact paths) — analysis-affecting, in the cache key; .rieignore patterns are merged in additively */
   exclude?: string[];
 }
 
@@ -153,9 +154,16 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       hint: "Check the path passed to `rie scan` exists and is readable.",
     });
   } else {
+    // .rieignore merges into the effective exclude set — used for both
+    // discovery and the cache versionKey, so editing .rieignore
+    // invalidates correctly (exclude is analysis-affecting, ADR-009)
+    const rieignore = await loadRieignore(options.path);
+    diagnostics.push(...rieignore.diagnostics);
+    const exclude = [...(options.exclude ?? []), ...rieignore.patterns];
+
     // ① discovery
     let stageStart = performance.now();
-    const discovery = await discoverFiles(options.path, options.exclude ?? []);
+    const discovery = await discoverFiles(options.path, exclude);
     diagnostics.push(...discovery.diagnostics);
     discovered = discovery.files.length;
     timingsMs.discovery = performance.now() - stageStart;
@@ -177,7 +185,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       GRAPH_SCHEMA_VERSION,
       FACTS_STAGE_VERSION,
       languages.map((l) => `${l.id}@${l.grammarVersion}`).sort(),
-      [...(options.exclude ?? [])].sort(),
+      [...exclude].sort(),
     ]);
     const cache = options.cacheDir
       ? await FactsCache.open(options.cacheDir, versionKey)

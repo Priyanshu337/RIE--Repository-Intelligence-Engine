@@ -3,11 +3,12 @@
  * normalization into the three matchesExclude forms; unsupported lines
  * warn (RIE1003) and are skipped; missing file is not an error.
  */
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { defaultLanguages } from "@rie/lang-typescript";
 import { describe, expect, test } from "vitest";
-import { loadRieignore, parseRieignore } from "../src/index.js";
+import { loadRieignore, parseRieignore, runScan } from "../src/index.js";
 
 describe("parseRieignore", () => {
   test("skips blank lines and comments", () => {
@@ -70,6 +71,65 @@ describe("loadRieignore", () => {
       await writeFile(join(root, ".rieignore"), "# gen output\n*.gen.ts\nvendor/\n", "utf8");
       const result = await loadRieignore(root);
       expect(result.patterns).toEqual(["**/*.gen.ts", "vendor/**"]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("runScan honors .rieignore", () => {
+  async function makeRepo(): Promise<string> {
+    const root = await mkdtemp(join(tmpdir(), "rie-rieignore-scan-"));
+    await mkdir(join(root, "src"), { recursive: true });
+    await writeFile(
+      join(root, "src", "a.ts"),
+      "export function keep(): number {\n  return 1;\n}\n",
+      "utf8",
+    );
+    await writeFile(
+      join(root, "src", "b.gen.ts"),
+      "export function drop(): number {\n  return 2;\n}\n",
+      "utf8",
+    );
+    return root;
+  }
+
+  test("cold scan: ignored files never enter the graph", async () => {
+    const root = await makeRepo();
+    try {
+      await writeFile(join(root, ".rieignore"), "*.gen.ts\n", "utf8");
+      const { graph } = await runScan({ path: root, languages: defaultLanguages });
+      const ids = graph.nodes.map((n) => n.id);
+      expect(ids).toContain("file:src/a.ts");
+      expect(ids).not.toContain("file:src/b.gen.ts");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("incremental scan: adding a pattern removes the file's nodes", async () => {
+    const root = await makeRepo();
+    const cacheDir = join(root, ".rie", "cache");
+    try {
+      const first = await runScan({ path: root, languages: defaultLanguages, cacheDir });
+      expect(first.graph.nodes.map((n) => n.id)).toContain("file:src/b.gen.ts");
+
+      await writeFile(join(root, ".rieignore"), "src/b.gen.ts\n", "utf8");
+      const second = await runScan({ path: root, languages: defaultLanguages, cacheDir });
+      const ids = second.graph.nodes.map((n) => n.id);
+      expect(ids).toContain("file:src/a.ts");
+      expect(ids).not.toContain("file:src/b.gen.ts");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("unsupported lines surface as RIE1003 warnings in the run report", async () => {
+    const root = await makeRepo();
+    try {
+      await writeFile(join(root, ".rieignore"), "!nope.ts\n", "utf8");
+      const { report } = await runScan({ path: root, languages: defaultLanguages });
+      expect(report.diagnostics.some((d) => d.code === "RIE1003")).toBe(true);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

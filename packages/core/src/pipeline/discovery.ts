@@ -1,8 +1,8 @@
 /**
  * Stage ① — Repository discovery (docs/06-Pipeline/RepositoryDiscovery.md),
  * M1/M2 scope: recursive walk with default excludes, pooled content hashing,
- * POSIX paths, deterministic ordering. .gitignore/.rieignore precedence and
- * include/exclude globs land with the Phase 2 polish.
+ * POSIX paths, deterministic ordering. .rieignore is consumed via `loadRieignore`
+ * (rieignore.ts); .gitignore precedence and full glob semantics land with the Phase 2 polish.
  */
 import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
@@ -23,9 +23,16 @@ export interface DiscoveryResult {
   diagnostics: Diagnostic[];
 }
 
-const EXCLUDED_DIRS = new Set(["node_modules", ".git", ".rie", ".turbo", "dist", "coverage"]);
+export const EXCLUDED_DIRS: ReadonlySet<string> = new Set([
+  "node_modules",
+  ".git",
+  ".rie",
+  ".turbo",
+  "dist",
+  "coverage",
+]);
 
-const EXCLUDED_FILES = new Set([".DS_Store"]);
+export const EXCLUDED_FILES: ReadonlySet<string> = new Set([".DS_Store"]);
 
 const HASH_CONCURRENCY = 8;
 
@@ -44,6 +51,20 @@ export function matchesExclude(path: string, patterns: readonly string[]): boole
     }
   }
   return false;
+}
+
+/**
+ * The single exclusion predicate shared by discovery and the serve
+ * watcher (spec: filter parity). True when any path segment is an
+ * excluded directory, the basename is an excluded file, or a pattern
+ * matches. `rel` is repo-relative POSIX.
+ */
+export function isExcludedPath(rel: string, exclude: readonly string[] = []): boolean {
+  const segments = rel.split("/");
+  const basename = segments[segments.length - 1] as string;
+  if (segments.some((segment) => EXCLUDED_DIRS.has(segment))) return true;
+  if (EXCLUDED_FILES.has(basename)) return true;
+  return exclude.length > 0 && matchesExclude(rel, exclude);
 }
 
 export async function discoverFiles(
