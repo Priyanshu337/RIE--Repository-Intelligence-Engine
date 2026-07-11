@@ -82,6 +82,14 @@ Runs the `report` plugin: a deterministic, human-legible summary of the graph �
 ### `rie serve --mcp` *(ADR-012)*
 Starts an MCP stdio server exposing read-only graph tools (`query_graph`, `get_node`, `get_neighbors`, `shortest_path`, `graph_stats`, `top_hubs`) so AI assistants query the graph directly. Read-only by construction — the server wraps the same capability-gated `GraphQuery` handed to plugins.
 
+Watching is **on by default**: alongside the initial freshness scan, `serve` starts a watcher on the target path and debounces file-change events into incremental rescans against the same open store, so MCP queries always answer from current repository state without a restart. `--no-scan` opts out of the initial freshness scan and, with it, live refresh — freshness and watching are opted in or out together.
+
+| Flag | Effect |
+|---|---|
+| `--no-watch` | Disable the watcher; graph freshness relies on the initial scan only. |
+| `--debounce <ms>` | Quiet window after the last file event before rescanning (default `300`). |
+| `--no-scan` | Skip the initial freshness scan; implies `--no-watch`. |
+
 ### `rie install [--platform <id>...]` *(ADR-012 / ADR-013)*
 Installs RIE's integration into AI coding assistants from the declarative platform registry, so `/rie` works in-assistant (where the platform has skills/commands) and the assistant prefers `rie query`/`rie context` over grepping files. Normative platform spec — descriptors, target paths, ownership modes, write safety: `AssistantIntegrations.md`.
 

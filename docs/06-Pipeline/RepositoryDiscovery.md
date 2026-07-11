@@ -46,6 +46,24 @@ flowchart TB
     rieignore -->|keep| keep[include in FileSet]
 ```
 
+## `.rieignore` (v1)
+
+A root-level, repo-relative ignore file, one pattern per line; blank lines and `#` comments are skipped. `loadRieignore(root)` (`@rie/core`) reads and parses it; `runScan` calls it and merges the resulting patterns into `discovery.exclude` before discovery runs — so every scan path (`rie scan`, `rie hook`, `openFreshStore`, the MCP watcher) honors it with no caller-specific handling. Because `exclude` is analysis-affecting and already part of the facts-cache key, editing `.rieignore` invalidates the cache correctly for free, and an incremental rescan drops newly-ignored files from the graph via the normal delta.
+
+Exactly three line forms are supported, normalized to the same `matchesExclude` pattern shapes discovery already uses:
+
+| Line | Normalized to | Meaning |
+|---|---|---|
+| `vendor/` or `vendor/**` | `vendor/**` | Exclude a subtree. |
+| `*.gen.ts` or `**/*.gen.ts` | `**/*.gen.ts` | Exclude by extension/suffix. |
+| `src/legacy/big.ts` | exact path | Exclude one file. |
+
+A line that doesn't fit one of these forms — negation (`!foo`), mid-path wildcards, or other glob subtleties — is unsupported in v1. It produces a `warning` diagnostic (`RIE1003`) naming the offending line and is skipped; the scan proceeds with the remaining patterns. Full gitignore semantics (negation, mid-path wildcards, anchoring) are deferred past v1 — this section is the canonical note; see also the pointer in `discovery.ts`.
+
+`.rieignore` patterns are **additive** with the built-in excludes (`node_modules`, `.git`, `.rie`, `.turbo`, `dist`, `coverage`, `.DS_Store`) and config `discovery.exclude` — the three sets are unioned. Nothing in `.rieignore` can un-ignore a path excluded elsewhere.
+
+The MCP watcher (`rie serve --mcp`, `10-ArchitectureDecisionRecords/ADR-012-Distribution-and-MCP.md`) reuses this same helper to build its event filter, and never filters out events on `.rieignore` itself — an edit to the file takes effect on the watcher's next debounced rescan, same as any other change.
+
 ## Determinism requirements
 
 - **Sorted traversal** — directory entries are read and processed in sorted (byte-wise) order; the emitted `FileSet` is sorted by `path`. No reliance on filesystem enumeration order.
@@ -71,7 +89,7 @@ Benchmarks/budgets: `13-Operations/Performance.md`.
 
 | Case | Behavior |
 |---|---|
-| Unreadable file (permissions) | Skip + Diagnostic `RIE10xx`; run continues. |
+| Unreadable file (permissions) | Skip + Diagnostic `RIE1004`; run continues. |
 | Broken symlink | Skip + Diagnostic. |
 | Extremely large file | Hash + flag; parsing may skip it (recorded). |
 | Binary file | Included in `FileSet`; classified as `binary` next stage. |

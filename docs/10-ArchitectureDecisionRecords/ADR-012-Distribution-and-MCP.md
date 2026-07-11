@@ -40,3 +40,15 @@ Meanwhile, RIE already commits to a read-only, capability-gated `GraphQuery` API
 
 - V4 (VS Code): the extension consumes the same MCP/GraphQuery surface — this ADR's server becomes the editor's data plane.
 - V5 (hosted): the HTTP/multi-tenant API (`15-Platform-Evolution/APIDesign.md`) versions independently; `mcp/v1` remains the local contract.
+
+## Addendum (2026-07-11): live-refresh by default
+
+`rie serve --mcp` now watches the repository by default instead of serving a graph that only refreshes when the process restarts. Design: `docs/superpowers/specs/2026-07-11-mcp-live-watch-design.md`.
+
+**Decision:** the watcher is built on Node's built-in `fs.watch(root, { recursive: true })` — zero new dependencies, and Node 20+ supports recursive watching on macOS, Windows, and Linux. File events are debounced (default 300ms, `--debounce`) into a single incremental rescan against the already-open `SqliteGraphStore`, so MCP tool calls always read current repository state without a restart or reconnect.
+
+**Fallback (documented, not adopted):** chokidar is the fallback if `fs.watch`'s recursive coverage proves flaky in practice, or if Linux inotify watch limits (`ENOSPC`) bite — both are the specific trigger conditions for switching, not a hedge taken now. Chokidar is not installed in V1.
+
+**Fail-open contract mirrors `rie hook`:** a rescan that throws logs one line to stderr and keeps serving the last-good graph; the watcher and MCP loop are never torn down by a scan error. If starting the watcher fails (e.g. `ENOSPC`), `serve` logs a one-time hint and continues without live refresh — degrading to prior behavior rather than failing to start.
+
+**Scope unchanged:** watching only feeds `runScan` against the existing store; it grants no new capability and adds no write surface. `--no-watch` disables it; `--no-scan` implies `--no-watch` (opting out of the initial freshness scan opts out of live refresh too).
