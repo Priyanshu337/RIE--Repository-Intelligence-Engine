@@ -6,8 +6,8 @@
  */
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import { loadRieignore, runScan } from "@priyanshu-dev0104/rie-core";
-import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
+import { loadRieignore, runScan } from "@ri-engine/rie-core";
+import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath } from "./common.js";
 import { loadConfig } from "./config-file.js";

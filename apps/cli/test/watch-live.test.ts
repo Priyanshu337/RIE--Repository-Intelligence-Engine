@@ -8,7 +8,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
+import { loadFixture } from "@ri-engine/rie-testkit";
 import { describe, expect, test } from "vitest";
 
 const cliEntry = fileURLToPath(new URL("../dist/src/index.js", import.meta.url));

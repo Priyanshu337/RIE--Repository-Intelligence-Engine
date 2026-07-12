@@ -7,8 +7,8 @@ Embedded copies live in `../15-Platform-Evolution/EvolutionStrategy.md` and rela
 ```mermaid
 flowchart TB
     subgraph const["Constant across all versions"]
-      contracts["@priyanshu-dev0104/rie-contracts (interfaces)"]
-      core["@priyanshu-dev0104/rie-core (deterministic engine)"]
+      contracts["@ri-engine/rie-contracts (interfaces)"]
+      core["@ri-engine/rie-core (deterministic engine)"]
     end
     contracts --- core
 
@@ -24,7 +24,7 @@ flowchart TB
     web[Web UI / agents / CI] --> api[Stateless API]
     api --> authz[AuthN/Z + tenancy]
     api --> q[(Job queue)]
-    q --> workers[Worker fleet = @priyanshu-dev0104/rie-core]
+    q --> workers[Worker fleet = @ri-engine/rie-core]
     api --> store[(Graph store: server or per-project SQLite)]
     workers --> store
     api --> obj[(Object storage: outputs + shared cache)]

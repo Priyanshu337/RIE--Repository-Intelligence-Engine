@@ -4,7 +4,7 @@ The sequence for building RIE V1 (and the on-ramp to V2+). It orders work so eac
 
 ## Guiding sequencing principles
 
-1. **Contracts first.** Define `@priyanshu-dev0104/rie-contracts` (graph schema, interfaces) before implementations — everything depends on it.
+1. **Contracts first.** Define `@ri-engine/rie-contracts` (graph schema, interfaces) before implementations — everything depends on it.
 2. **Walking skeleton early.** Get an end-to-end thread (scan one language → tiny graph → trivial output) working ASAP, then deepen.
 3. **Vertical slices over horizontal layers.** Ship a thin path all the way through, then add languages/features.
 4. **Determinism & tests from day one.** The determinism/golden-file harness exists before the pipeline grows.
@@ -12,18 +12,18 @@ The sequence for building RIE V1 (and the on-ramp to V2+). It orders work so eac
 ## Phase 0 — Foundations (repo & contracts)
 
 - Monorepo scaffolding: pnpm + Turborepo + TS project references + Biome (`ADR-008`, `12-Engineering-Standards/ProjectStructure.md`).
-- `@priyanshu-dev0104/rie-contracts`: graph schema types, `GraphStore`, `Parser`/`Language`, `Plugin`, `Diagnostic`, config schema.
-- `@priyanshu-dev0104/rie-testkit`: fixture loader, golden-file helper, graph-hash + graph assertions, **ID-stability contract tests** (node/edge ID derivation locked by test before any pipeline code exists).
+- `@ri-engine/rie-contracts`: graph schema types, `GraphStore`, `Parser`/`Language`, `Plugin`, `Diagnostic`, config schema.
+- `@ri-engine/rie-testkit`: fixture loader, golden-file helper, graph-hash + graph assertions, **ID-stability contract tests** (node/edge ID derivation locked by test before any pipeline code exists).
 - CI skeleton: lint, typecheck, test, boundary checks (`13-Operations/CICD.md`); frozen-lockfile installs; end-to-end install verification (`npx rie --help` on a clean runner).
 
 **Exit:** contracts compile; empty pipeline runs end-to-end on an empty repo producing an empty, hashable graph.
 
 ## Phase 1 — Walking skeleton (one language, thin thread)
 
-- `@priyanshu-dev0104/rie-graph-store-sqlite`: schema DDL, `applyDelta`, basic queries (`05-KnowledgeGraph/GraphSchema.md`).
-- `@priyanshu-dev0104/rie-core` pipeline stages ①–⑧, minimal: discovery → classification → detection → parse (Tree-sitter native) → normalize → semantic (symbols + imports) → link → build.
-- `@priyanshu-dev0104/rie-lang-typescript`: grammar binding + normalizer + basic semantic extraction.
-- `@priyanshu-dev0104/rie-cli`: `rie scan` producing a persisted graph + RunReport.
+- `@ri-engine/rie-graph-store-sqlite`: schema DDL, `applyDelta`, basic queries (`05-KnowledgeGraph/GraphSchema.md`).
+- `@ri-engine/rie-core` pipeline stages ①–⑧, minimal: discovery → classification → detection → parse (Tree-sitter native) → normalize → semantic (symbols + imports) → link → build.
+- `@ri-engine/rie-lang-typescript`: grammar binding + normalizer + basic semantic extraction.
+- `@ri-engine/rie-cli`: `rie scan` producing a persisted graph + RunReport.
 
 **Exit:** `rie scan` on a small TS fixture yields a correct, deterministic graph (files, symbols, imports); golden test passes.
 
@@ -38,10 +38,10 @@ The sequence for building RIE V1 (and the on-ramp to V2+). It orders work so eac
 
 ## Phase 3 — Plugin system + AI Context (the wedge) + Report + MCP
 
-- `@priyanshu-dev0104/rie-plugin-host`: loading, capability gating, read-only `GraphQuery` proxy, failure isolation (`07-Plugins/PluginArchitecture.md`, `ADR-010`).
+- `@ri-engine/rie-plugin-host`: loading, capability gating, read-only `GraphQuery` proxy, failure isolation (`07-Plugins/PluginArchitecture.md`, `ADR-010`).
 - `GraphQuery` read API: findNodes/neighbors/traverse/subgraph/search + derived helpers (`05-KnowledgeGraph/QueryModel.md`).
-- `@priyanshu-dev0104/rie-plugin-ai-context`: seed → bounded expansion → deterministic rank/prune → bundle; `ai-context/v1` output schema; optional `--llm` (`07-Plugins/AIContextPlugin.md`).
-- `@priyanshu-dev0104/rie-plugin-report`: deterministic hubs/clusters/entry-points summary; `report/v1` schema (`07-Plugins/ReportPlugin.md`) — proves PG-3 (≥2 outputs per scan).
+- `@ri-engine/rie-plugin-ai-context`: seed → bounded expansion → deterministic rank/prune → bundle; `ai-context/v1` output schema; optional `--llm` (`07-Plugins/AIContextPlugin.md`).
+- `@ri-engine/rie-plugin-report`: deterministic hubs/clusters/entry-points summary; `report/v1` schema (`07-Plugins/ReportPlugin.md`) — proves PG-3 (≥2 outputs per scan).
 - **MCP stdio server** (`rie serve --mcp`): read-only tools over the same `GraphQuery` (`ADR-012`); the **Platform Descriptor contract** (`integration-templates/v1`, `ADR-013`) is defined alongside it so Phase 4's installers are data-driven.
 - `rie context`, `rie query`, `rie report` commands.
 

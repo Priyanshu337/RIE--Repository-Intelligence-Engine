@@ -4,9 +4,9 @@
  * the deterministic, offline, structure-first context bundle.
  */
 import { writeFile } from "node:fs/promises";
-import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
-import { aiContextPlugin } from "@priyanshu-dev0104/rie-plugin-ai-context";
-import { runPlugins } from "@priyanshu-dev0104/rie-plugin-host";
+import { EXIT_CODES } from "@ri-engine/rie-contracts";
+import { aiContextPlugin } from "@ri-engine/rie-plugin-ai-context";
+import { runPlugins } from "@ri-engine/rie-plugin-host";
 import { parseTargetArgs, takeAllOptions, takeOption } from "./common.js";
 import { printDiagnostics } from "./diagnostics.js";
 import { openFreshStore } from "./fresh.js";

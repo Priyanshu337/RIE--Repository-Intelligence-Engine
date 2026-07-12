@@ -29,32 +29,32 @@ importers:
 
   apps/cli:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@priyanshu-dev0104/rie-core':
+      '@ri-engine/rie-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@priyanshu-dev0104/rie-graph-store-sqlite':
+      '@ri-engine/rie-graph-store-sqlite':
         specifier: workspace:*
         version: link:../../packages/graph-store-sqlite
-      '@priyanshu-dev0104/rie-lang-python':
+      '@ri-engine/rie-lang-python':
         specifier: workspace:*
         version: link:../../packages/lang-python
-      '@priyanshu-dev0104/rie-lang-typescript':
+      '@ri-engine/rie-lang-typescript':
         specifier: workspace:*
         version: link:../../packages/lang-typescript
-      '@priyanshu-dev0104/rie-plugin-ai-context':
+      '@ri-engine/rie-plugin-ai-context':
         specifier: workspace:*
         version: link:../../packages/plugin-ai-context
-      '@priyanshu-dev0104/rie-plugin-host':
+      '@ri-engine/rie-plugin-host':
         specifier: workspace:*
         version: link:../../packages/plugin-host
-      '@priyanshu-dev0104/rie-plugin-report':
+      '@ri-engine/rie-plugin-report':
         specifier: workspace:*
         version: link:../../packages/plugin-report
     devDependencies:
-      '@priyanshu-dev0104/rie-testkit':
+      '@ri-engine/rie-testkit':
         specifier: workspace:*
         version: link:../../packages/testkit
       '@types/node':
@@ -85,20 +85,20 @@ importers:
 
   packages/core:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@priyanshu-dev0104/rie-graph-store-sqlite':
+      '@ri-engine/rie-graph-store-sqlite':
         specifier: workspace:*
         version: link:../graph-store-sqlite
-      '@priyanshu-dev0104/rie-lang-python':
+      '@ri-engine/rie-lang-python':
         specifier: workspace:*
         version: link:../lang-python
-      '@priyanshu-dev0104/rie-lang-typescript':
+      '@ri-engine/rie-lang-typescript':
         specifier: workspace:*
         version: link:../lang-typescript
-      '@priyanshu-dev0104/rie-testkit':
+      '@ri-engine/rie-testkit':
         specifier: workspace:*
         version: link:../testkit
       '@types/node':
@@ -113,7 +113,7 @@ importers:
 
   packages/graph-store-sqlite:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
       better-sqlite3:
@@ -135,7 +135,7 @@ importers:
 
   packages/lang-python:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
       tree-sitter:
@@ -157,7 +157,7 @@ importers:
 
   packages/lang-typescript:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
       tree-sitter:
@@ -182,23 +182,23 @@ importers:
 
   packages/plugin-ai-context:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@priyanshu-dev0104/rie-core':
+      '@ri-engine/rie-core':
         specifier: workspace:*
         version: link:../core
-      '@priyanshu-dev0104/rie-graph-store-sqlite':
+      '@ri-engine/rie-graph-store-sqlite':
         specifier: workspace:*
         version: link:../graph-store-sqlite
-      '@priyanshu-dev0104/rie-lang-typescript':
+      '@ri-engine/rie-lang-typescript':
         specifier: workspace:*
         version: link:../lang-typescript
-      '@priyanshu-dev0104/rie-plugin-host':
+      '@ri-engine/rie-plugin-host':
         specifier: workspace:*
         version: link:../plugin-host
-      '@priyanshu-dev0104/rie-testkit':
+      '@ri-engine/rie-testkit':
         specifier: workspace:*
         version: link:../testkit
       '@types/node':
@@ -213,11 +213,11 @@ importers:
 
   packages/plugin-host:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@priyanshu-dev0104/rie-graph-store-sqlite':
+      '@ri-engine/rie-graph-store-sqlite':
         specifier: workspace:*
         version: link:../graph-store-sqlite
       '@types/node':
@@ -232,23 +232,23 @@ importers:
 
   packages/plugin-report:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@priyanshu-dev0104/rie-core':
+      '@ri-engine/rie-core':
         specifier: workspace:*
         version: link:../core
-      '@priyanshu-dev0104/rie-graph-store-sqlite':
+      '@ri-engine/rie-graph-store-sqlite':
         specifier: workspace:*
         version: link:../graph-store-sqlite
-      '@priyanshu-dev0104/rie-lang-typescript':
+      '@ri-engine/rie-lang-typescript':
         specifier: workspace:*
         version: link:../lang-typescript
-      '@priyanshu-dev0104/rie-plugin-host':
+      '@ri-engine/rie-plugin-host':
         specifier: workspace:*
         version: link:../plugin-host
-      '@priyanshu-dev0104/rie-testkit':
+      '@ri-engine/rie-testkit':
         specifier: workspace:*
         version: link:../testkit
       '@types/node':
@@ -263,7 +263,7 @@ importers:
 
   packages/testkit:
     dependencies:
-      '@priyanshu-dev0104/rie-contracts':
+      '@ri-engine/rie-contracts':
         specifier: workspace:*
         version: link:../contracts
     devDependencies:

@@ -19,7 +19,7 @@ import type {
   SearchQuery,
   Subgraph,
   TraversalQuery,
-} from "@priyanshu-dev0104/rie-contracts";
+} from "@ri-engine/rie-contracts";
 
 const DEFAULT_DERIVED_DEPTH = 1;
 const DEFAULT_DERIVED_MAX_NODES = 200;

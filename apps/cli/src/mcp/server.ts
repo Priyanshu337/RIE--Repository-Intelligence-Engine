@@ -5,9 +5,9 @@
  * over stdio; no network listener.
  */
 import { createInterface } from "node:readline";
-import type { GraphQuery } from "@priyanshu-dev0104/rie-contracts";
-import type { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
-import { createGraphQuery, executeQuery, parseQuery, shortestPath } from "@priyanshu-dev0104/rie-plugin-host";
+import type { GraphQuery } from "@ri-engine/rie-contracts";
+import type { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
+import { createGraphQuery, executeQuery, parseQuery, shortestPath } from "@ri-engine/rie-plugin-host";
 
 const PROTOCOL_VERSION = "2024-11-05";
 

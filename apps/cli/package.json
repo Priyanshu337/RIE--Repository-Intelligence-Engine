@@ -1,5 +1,5 @@
 {
-  "name": "@priyanshu-dev0104/rie-cli",
+  "name": "@ri-engine/rie-cli",
   "version": "0.0.0",
   "private": false,
   "license": "Apache-2.0",
@@ -17,17 +17,17 @@
     "test": "vitest run --config ../../vitest.config.ts"
   },
   "dependencies": {
-    "@priyanshu-dev0104/rie-contracts": "workspace:*",
-    "@priyanshu-dev0104/rie-core": "workspace:*",
-    "@priyanshu-dev0104/rie-graph-store-sqlite": "workspace:*",
-    "@priyanshu-dev0104/rie-lang-python": "workspace:*",
-    "@priyanshu-dev0104/rie-lang-typescript": "workspace:*",
-    "@priyanshu-dev0104/rie-plugin-ai-context": "workspace:*",
-    "@priyanshu-dev0104/rie-plugin-host": "workspace:*",
-    "@priyanshu-dev0104/rie-plugin-report": "workspace:*"
+    "@ri-engine/rie-contracts": "workspace:*",
+    "@ri-engine/rie-core": "workspace:*",
+    "@ri-engine/rie-graph-store-sqlite": "workspace:*",
+    "@ri-engine/rie-lang-python": "workspace:*",
+    "@ri-engine/rie-lang-typescript": "workspace:*",
+    "@ri-engine/rie-plugin-ai-context": "workspace:*",
+    "@ri-engine/rie-plugin-host": "workspace:*",
+    "@ri-engine/rie-plugin-report": "workspace:*"
   },
   "devDependencies": {
-    "@priyanshu-dev0104/rie-testkit": "workspace:*",
+    "@ri-engine/rie-testkit": "workspace:*",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

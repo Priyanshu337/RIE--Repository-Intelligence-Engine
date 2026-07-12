@@ -3,7 +3,7 @@
  * Grammar: tree-sitter behind the LanguageAnalyzer contract (ADR-006) —
  * the core never sees tree-sitter.
  */
-import type { LanguageAnalyzer, LanguageDescriptor } from "@priyanshu-dev0104/rie-contracts";
+import type { LanguageAnalyzer, LanguageDescriptor } from "@ri-engine/rie-contracts";
 import { createTsAnalyzer } from "./analyzer.js";
 
 export const typescriptLanguage: LanguageDescriptor = {

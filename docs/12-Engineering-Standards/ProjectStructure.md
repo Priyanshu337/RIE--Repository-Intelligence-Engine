@@ -7,19 +7,19 @@ The physical layout of the codebase (once implementation begins). Reflects the m
 ```
 repository-intelligence-engine/
 ├── apps/
-│   ├── cli/                 @priyanshu-dev0104/rie-cli — the rie command (composition root)
+│   ├── cli/                 @ri-engine/rie-cli — the rie command (composition root)
 │   └── vscode/              @rie/vscode — VS Code extension (V4)
 ├── packages/
-│   ├── contracts/           @priyanshu-dev0104/rie-contracts — types & interfaces (the stable center)
-│   ├── core/                @priyanshu-dev0104/rie-core — engine (pipeline, orchestration, graph builder)
-│   ├── graph-store-sqlite/  @priyanshu-dev0104/rie-graph-store-sqlite — default GraphStore
-│   ├── lang-typescript/     @priyanshu-dev0104/rie-lang-typescript — language adapter
+│   ├── contracts/           @ri-engine/rie-contracts — types & interfaces (the stable center)
+│   ├── core/                @ri-engine/rie-core — engine (pipeline, orchestration, graph builder)
+│   ├── graph-store-sqlite/  @ri-engine/rie-graph-store-sqlite — default GraphStore
+│   ├── lang-typescript/     @ri-engine/rie-lang-typescript — language adapter
 │   ├── lang-.../            further language adapters
-│   ├── plugin-host/         @priyanshu-dev0104/rie-plugin-host — plugin loading + capability gating
-│   ├── plugin-ai-context/   @priyanshu-dev0104/rie-plugin-ai-context — first-party plugin
+│   ├── plugin-host/         @ri-engine/rie-plugin-host — plugin loading + capability gating
+│   ├── plugin-ai-context/   @ri-engine/rie-plugin-ai-context — first-party plugin
 │   ├── plugin-docs/         @rie/plugin-docs (V2)
 │   ├── plugin-diagrams/     @rie/plugin-diagrams (V2)
-│   └── testkit/             @priyanshu-dev0104/rie-testkit — fixtures, golden helpers, graph assertions
+│   └── testkit/             @ri-engine/rie-testkit — fixtures, golden helpers, graph assertions
 ├── docs/                    this handbook
 ├── fixtures/                sample repos for tests/benchmarks
 ├── scripts/                 repo automation
@@ -50,10 +50,10 @@ packages/<name>/
 
 Rules:
 - **`index.ts` is the only public surface.** Deep imports into another package's internals are forbidden (enforced via `exports` map + lint).
-- **`@priyanshu-dev0104/rie-contracts` has no runtime deps** — types/interfaces only.
-- **`@priyanshu-dev0104/rie-core` depends only on `@priyanshu-dev0104/rie-contracts`** (asserted in CI).
+- **`@ri-engine/rie-contracts` has no runtime deps** — types/interfaces only.
+- **`@ri-engine/rie-core` depends only on `@ri-engine/rie-contracts`** (asserted in CI).
 
-## Internal structure of `@priyanshu-dev0104/rie-core`
+## Internal structure of `@ri-engine/rie-core`
 
 Organized by pipeline stage (feature/stage-based, not layer-based) — code is grouped by what it does:
 
@@ -84,7 +84,7 @@ Prefer **grouping by feature/domain** over grouping by technical layer. Within a
 
 | Thing | Convention | Example |
 |---|---|---|
-| Package | `@rie/<kebab>` | `@priyanshu-dev0104/rie-plugin-ai-context` |
+| Package | `@rie/<kebab>` | `@ri-engine/rie-plugin-ai-context` |
 | Third-party plugin | `rie-plugin-*` / `@scope/rie-plugin-*` | `rie-plugin-coverage` |
 | Files | `kebab-case.ts` | `graph-builder.ts` |
 | Types/interfaces | `PascalCase` | `GraphStore`, `FileFacts` |
@@ -115,6 +115,6 @@ Prefer **grouping by feature/domain** over grouping by technical layer. Within a
 
 1. `apps/` vs `packages/` split respected; only apps are composition roots.
 2. Public surface is `index.ts`; no deep cross-package imports.
-3. `@priyanshu-dev0104/rie-core` production deps = `@priyanshu-dev0104/rie-contracts` only.
+3. `@ri-engine/rie-core` production deps = `@ri-engine/rie-contracts` only.
 4. Code grouped by feature/stage, not technical layer.
 5. Naming conventions followed consistently.

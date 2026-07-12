@@ -6,11 +6,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runScan } from "@priyanshu-dev0104/rie-core";
-import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
-import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
-import { runPlugins } from "@priyanshu-dev0104/rie-plugin-host";
-import { expectGoldenMatch, loadFixture } from "@priyanshu-dev0104/rie-testkit";
+import { runScan } from "@ri-engine/rie-core";
+import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
+import { defaultLanguages } from "@ri-engine/rie-lang-typescript";
+import { runPlugins } from "@ri-engine/rie-plugin-host";
+import { expectGoldenMatch, loadFixture } from "@ri-engine/rie-testkit";
 import { afterEach, describe, expect, test } from "vitest";
 import { reportPlugin } from "../src/index.js";
 

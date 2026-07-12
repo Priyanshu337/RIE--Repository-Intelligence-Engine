@@ -6,7 +6,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import { defaultLanguages } from "@ri-engine/rie-lang-typescript";
 import { describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

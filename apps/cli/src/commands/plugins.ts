@@ -5,8 +5,8 @@
  * future grant flag says so). `info/add/remove` are V1-hardening follow-ups.
  */
 import { writeFile } from "node:fs/promises";
-import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
-import { runPlugins } from "@priyanshu-dev0104/rie-plugin-host";
+import { EXIT_CODES } from "@ri-engine/rie-contracts";
+import { runPlugins } from "@ri-engine/rie-plugin-host";
 import { FIRST_PARTY_PLUGINS, loadExtensions } from "../plugins-loader.js";
 import { parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";

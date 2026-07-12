@@ -2,7 +2,7 @@
 
 A single, shared vocabulary used consistently across code, docs, CLI output, and the graph schema. When these terms appear in this handbook, they mean exactly what's defined here. (Term consistency is a verification item — see `00-Overview/README.md`.)
 
-> Rule: if a concept has a name here, use *that* name everywhere — in `@priyanshu-dev0104/rie-contracts` types, CLI help text, log messages, and prose. Divergent synonyms are bugs.
+> Rule: if a concept has a name here, use *that* name everywhere — in `@ri-engine/rie-contracts` types, CLI help text, log messages, and prose. Divergent synonyms are bugs.
 
 ## Core process terms
 

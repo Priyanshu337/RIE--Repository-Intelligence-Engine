@@ -2,7 +2,7 @@
  * Semantic-linker unit tests over hand-built FileFacts — one describe per
  * resolver (Milestones.md M2 convention), no tree-sitter involved.
  */
-import type { FileFacts, Span, SymbolFact } from "@priyanshu-dev0104/rie-contracts";
+import type { FileFacts, Span, SymbolFact } from "@ri-engine/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { linkImports } from "../src/pipeline/link.js";
 import { linkSemantics } from "../src/pipeline/semantics.js";

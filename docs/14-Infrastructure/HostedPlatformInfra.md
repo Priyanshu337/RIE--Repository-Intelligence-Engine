@@ -17,7 +17,7 @@ flowchart TB
     cdn[CDN / WAF] --> gw[API gateway / LB]
     gw --> api[Stateless API service<br/>authn/z, validation, rate limit]
     api --> q[(Job queue)]
-    q --> workers[Scan worker fleet<br/>runs @priyanshu-dev0104/rie-core]
+    q --> workers[Scan worker fleet<br/>runs @ri-engine/rie-core]
     api --> gstore[(Graph store<br/>server graph DB or per-project SQLite)]
     workers --> gstore
     api --> obj[(Object storage<br/>outputs, exports, cache)]

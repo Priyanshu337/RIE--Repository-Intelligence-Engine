@@ -5,12 +5,12 @@ Concrete, verifiable gates for the development plan (`DevelopmentPlan.md`). Each
 ## V1 milestones
 
 ### M0 — Foundations
-**Deliverable:** monorepo + `@priyanshu-dev0104/rie-contracts` + `@priyanshu-dev0104/rie-testkit` + CI skeleton.
-**Exit:** contracts compile; CI green (lint/typecheck/test/boundaries); empty pipeline yields an empty hashable graph; **ID-stability contract test exists in `@priyanshu-dev0104/rie-testkit`** (node/edge ID derivation is locked by test from day one — the incumbent's recurring ghost-node bug class is the cautionary tale); CI includes generated-artifact drift checks if any files are generated.
+**Deliverable:** monorepo + `@ri-engine/rie-contracts` + `@ri-engine/rie-testkit` + CI skeleton.
+**Exit:** contracts compile; CI green (lint/typecheck/test/boundaries); empty pipeline yields an empty hashable graph; **ID-stability contract test exists in `@ri-engine/rie-testkit`** (node/edge ID derivation is locked by test from day one — the incumbent's recurring ghost-node bug class is the cautionary tale); CI includes generated-artifact drift checks if any files are generated.
 **Demo:** `rie scan` on an empty dir → RunReport with zero nodes.
 
 ### M1 — Walking skeleton (TypeScript)
-**Deliverable:** SQLite store + minimal pipeline + `@priyanshu-dev0104/rie-lang-typescript` + `rie scan`.
+**Deliverable:** SQLite store + minimal pipeline + `@ri-engine/rie-lang-typescript` + `rie scan`.
 **Exit:** small TS fixture → deterministic graph with `File`/`Module`/`Symbol` nodes + `IMPORTS`/`DECLARES` edges; golden test passes; graph-hash stable across runs; **parallel == serial** and **run-to-run ordering** assertions green (completion-order nondeterminism shipped to prod at the incumbent — Graphify #1632).
 **Demo:** scan a 20-file TS project; `rie graph stats`.
 

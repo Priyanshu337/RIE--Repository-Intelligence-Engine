@@ -6,7 +6,7 @@ How RIE is built into installable artifacts and delivered. The tricky parts are 
 
 | Artifact | Contents | Channel |
 |---|---|---|
-| `rie` CLI package | the `@priyanshu-dev0104/rie-cli` bin + runtime deps | npm (`npm i -g rie`, `npx rie`) |
+| `rie` CLI package | the `@ri-engine/rie-cli` bin + runtime deps | npm (`npm i -g rie`, `npx rie`) |
 | `@rie/*` libraries | core, contracts, store, host, lang-*, plugins | npm |
 | Native prebuilds | `better-sqlite3` + Tree-sitter `.node` per platform | bundled/resolved on install |
 | WASM assets | `wa-sqlite`, `web-tree-sitter` + grammar `.wasm` | bundled | 

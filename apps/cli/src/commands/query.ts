@@ -4,8 +4,8 @@
  * exit 2; resolution failures exit 1.
  */
 import { resolve } from "node:path";
-import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
-import { createGraphQuery, executeQuery, type ParsedQuery, parseQuery } from "@priyanshu-dev0104/rie-plugin-host";
+import { EXIT_CODES } from "@ri-engine/rie-contracts";
+import { createGraphQuery, executeQuery, type ParsedQuery, parseQuery } from "@ri-engine/rie-plugin-host";
 import { takeOption } from "./common.js";
 import { openFreshStore } from "./fresh.js";
 

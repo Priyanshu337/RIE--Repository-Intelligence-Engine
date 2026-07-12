@@ -1,4 +1,4 @@
-import type { LanguageAnalyzer, LanguageDescriptor } from "@priyanshu-dev0104/rie-contracts";
+import type { LanguageAnalyzer, LanguageDescriptor } from "@ri-engine/rie-contracts";
 import { createPythonAnalyzer } from "./analyzer.js";
 
 export const pythonLanguage: LanguageDescriptor = {

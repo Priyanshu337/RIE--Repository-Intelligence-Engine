@@ -10,7 +10,7 @@ The full pipeline on a first run (empty cache).
 sequenceDiagram
     autonumber
     actor Dev as Developer
-    participant CLI as @priyanshu-dev0104/rie-cli
+    participant CLI as @ri-engine/rie-cli
     participant Orch as Run orchestrator
     participant FE as Frontend (discover/classify/detect/parse)
     participant ME as Middle-end (semantic/link)

@@ -1,5 +1,5 @@
 {
-  "name": "@priyanshu-dev0104/rie-plugin-host",
+  "name": "@ri-engine/rie-plugin-host",
   "version": "0.0.0",
   "private": false,
   "license": "Apache-2.0",
@@ -22,10 +22,10 @@
     "test": "vitest run --config ../../vitest.config.ts --passWithNoTests"
   },
   "dependencies": {
-    "@priyanshu-dev0104/rie-contracts": "workspace:*"
+    "@ri-engine/rie-contracts": "workspace:*"
   },
   "devDependencies": {
-    "@priyanshu-dev0104/rie-graph-store-sqlite": "workspace:*",
+    "@ri-engine/rie-graph-store-sqlite": "workspace:*",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

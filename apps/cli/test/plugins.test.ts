@@ -8,7 +8,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
+import { loadFixture } from "@ri-engine/rie-testkit";
 import { describe, expect, test } from "vitest";
 
 const execFileAsync = promisify(execFile);

@@ -8,7 +8,7 @@
 import { existsSync } from "node:fs";
 import { chmod, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
+import { EXIT_CODES } from "@ri-engine/rie-contracts";
 import { graphDbPath, parseTargetArgs } from "./common.js";
 
 const HOOKS = ["post-commit", "post-checkout"] as const;

@@ -1,7 +1,7 @@
-# @priyanshu-dev0104/rie-core
+# @ri-engine/rie-core
 
 The engine: pipeline orchestration + graph builder (docs/03-Architecture/HighLevelDesign.md).
-In production this package depends only on `@priyanshu-dev0104/rie-contracts`
+In production this package depends only on `@ri-engine/rie-contracts`
 (docs/03-Architecture/ModuleBoundaries.md) — concrete stores, language adapters, and
 plugins are composed at the edge (`apps/cli`) and injected via `ScanOptions`.
 

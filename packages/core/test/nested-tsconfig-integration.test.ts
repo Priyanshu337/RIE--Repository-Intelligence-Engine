@@ -8,9 +8,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Edge } from "@priyanshu-dev0104/rie-contracts";
-import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
-import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import type { Edge } from "@ri-engine/rie-contracts";
+import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
+import { defaultLanguages } from "@ri-engine/rie-lang-typescript";
 import { afterEach, describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

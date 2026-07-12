@@ -3,7 +3,7 @@
  * lang-typescript suite: node tree-sitter's native read buffer truncates each
  * read at 32,767 UTF-16 units, so big sources must be fed as bounded chunks.
  */
-import type { FileFacts } from "@priyanshu-dev0104/rie-contracts";
+import type { FileFacts } from "@ri-engine/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { pythonLanguage } from "../src/index.js";
 import { chunkedParseInput, PARSE_CHUNK_SIZE } from "../src/parse-input.js";

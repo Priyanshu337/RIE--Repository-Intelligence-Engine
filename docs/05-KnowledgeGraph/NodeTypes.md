@@ -120,7 +120,7 @@ We keep **six stable Labels** and push variation into `kind`. Adding `SymbolKind
 
 - **Spans** are 1-based, inclusive-start; present for all source-derived symbols.
 - **Optional** properties are omitted (not `null`) when absent, for compact, deterministic serialization.
-- **Enums** (kind, visibility, fileKind) are closed sets defined in `@priyanshu-dev0104/rie-contracts`; unknown maps to an explicit `"unknown"`, never a free string.
+- **Enums** (kind, visibility, fileKind) are closed sets defined in `@ri-engine/rie-contracts`; unknown maps to an explicit `"unknown"`, never a free string.
 - **No language-specific labels**; language nuance lives in `signature`, `visibility` mapping, and language-tagged props.
 
 ## Node summary table

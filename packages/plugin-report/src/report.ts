@@ -3,7 +3,7 @@
  * deterministic, human-legible summary derived purely from the graph —
  * no LLM, no network, no clock. Capabilities: readGraph + writeOutput only.
  */
-import type { Edge, GraphQuery, Node, Output, RiePlugin } from "@priyanshu-dev0104/rie-contracts";
+import type { Edge, GraphQuery, Node, Output, RiePlugin } from "@ri-engine/rie-contracts";
 
 interface GraphView {
   nodes: Node[];

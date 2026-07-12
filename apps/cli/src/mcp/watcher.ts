@@ -9,7 +9,7 @@
  */
 
 import { watch } from "node:fs";
-import { isExcludedPath } from "@priyanshu-dev0104/rie-core";
+import { isExcludedPath } from "@ri-engine/rie-core";
 
 export interface RefreshScheduler {
   /** a relevant file event arrived — (re)start the quiet window */

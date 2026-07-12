@@ -8,7 +8,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type Diagnostic, type RieConfig, rieConfigSchema } from "@priyanshu-dev0104/rie-contracts";
+import { type Diagnostic, type RieConfig, rieConfigSchema } from "@ri-engine/rie-contracts";
 
 export interface LoadedConfig {
   config: RieConfig;

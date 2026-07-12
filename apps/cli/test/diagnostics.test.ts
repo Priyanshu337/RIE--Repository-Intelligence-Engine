@@ -5,7 +5,7 @@
  * summary line. RunReport itself always stays complete — this is purely a
  * stderr presentation layer.
  */
-import type { Diagnostic, DiagnosticSeverity } from "@priyanshu-dev0104/rie-contracts";
+import type { Diagnostic, DiagnosticSeverity } from "@ri-engine/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { formatDiagnostic, printDiagnostics } from "../src/commands/diagnostics.js";
 

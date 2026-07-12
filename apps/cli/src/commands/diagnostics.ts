@@ -7,7 +7,7 @@
  * `RunReport.diagnostics` — `--json` consumers and `--fail-on` gating always
  * see the complete set.
  */
-import type { Diagnostic, DiagnosticSeverity } from "@priyanshu-dev0104/rie-contracts";
+import type { Diagnostic, DiagnosticSeverity } from "@ri-engine/rie-contracts";
 
 export const DIAGNOSTIC_EXAMPLES_PER_CODE = 3;
 

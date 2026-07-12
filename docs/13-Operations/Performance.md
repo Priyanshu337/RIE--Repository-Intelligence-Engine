@@ -38,7 +38,7 @@ Budgets are enforced as CI regression gates on the `large` fixture.
 
 ## Measurement (no guessing)
 
-- **Benchmark harness** (`@priyanshu-dev0104/rie-testkit` + CI): cold throughput, incremental speedup, peak RSS, query latency — on `small`/`medium`/`large` fixtures.
+- **Benchmark harness** (`@ri-engine/rie-testkit` + CI): cold throughput, incremental speedup, peak RSS, query latency — on `small`/`medium`/`large` fixtures.
 - **Per-stage timings** in every RunReport (`13-Operations/Observability.md`) → find the actual hot stage before optimizing.
 - **Regression gate:** CI fails if a metric regresses beyond a threshold vs the tracked baseline.
 - Optimization is **evidence-driven**: profile, fix the measured bottleneck, re-measure. No speculative optimization that risks determinism/clarity.

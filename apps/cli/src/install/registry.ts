@@ -4,7 +4,7 @@
  * code. Target paths are normative per docs/08-CLI/AssistantIntegrations.md;
  * each descriptor carries a drift stamp.
  */
-import type { PlatformDescriptor } from "@priyanshu-dev0104/rie-contracts";
+import type { PlatformDescriptor } from "@ri-engine/rie-contracts";
 
 export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
   {

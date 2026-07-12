@@ -13,7 +13,7 @@ flowchart TB
     subgraph ext[VS Code extension host]
       ui[UI: tree views, webviews, codelens, commands]
       client[Extension client]
-      subgraph engine[Same @priyanshu-dev0104/rie-core]
+      subgraph engine[Same @ri-engine/rie-core]
         pipeline[pipeline]
       end
       store[(WASM SQLite GraphStore)]
@@ -25,7 +25,7 @@ flowchart TB
     client -. file events .-> engine
 ```
 
-- **Same `@priyanshu-dev0104/rie-core`**, injected with the **WASM** `GraphStore` (`wa-sqlite`) and **`web-tree-sitter`** parser — no core change (`03-Architecture/ModuleBoundaries.md`).
+- **Same `@ri-engine/rie-core`**, injected with the **WASM** `GraphStore` (`wa-sqlite`) and **`web-tree-sitter`** parser — no core change (`03-Architecture/ModuleBoundaries.md`).
 - Heavy work runs in a worker/extension-host thread to keep the UI responsive.
 
 ## Frontend surface (UX)
@@ -62,7 +62,7 @@ Because it runs the same deterministic core, the graph the extension shows is **
 
 ## Reviewer checklist
 
-1. Same `@priyanshu-dev0104/rie-core`; only WASM `GraphStore`/parser injected — no core fork.
+1. Same `@ri-engine/rie-core`; only WASM `GraphStore`/parser injected — no core fork.
 2. UI is a read-only view over the graph; watch mode drives incremental updates.
 3. Editor UI state is separate from graph state.
 4. Results match the CLI for the same repo/version (determinism).

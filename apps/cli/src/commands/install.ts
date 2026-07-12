@@ -5,7 +5,7 @@
  * --yes (or --dry-run to preview); every write is printed.
  */
 import { homedir } from "node:os";
-import { EXIT_CODES, type InstallScope } from "@priyanshu-dev0104/rie-contracts";
+import { EXIT_CODES, type InstallScope } from "@ri-engine/rie-contracts";
 import {
   applyWrites,
   checkPlatform,

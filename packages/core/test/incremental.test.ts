@@ -7,8 +7,8 @@
 import { mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { FileFacts, GraphDelta, GraphStore, LanguageDescriptor, Node } from "@priyanshu-dev0104/rie-contracts";
-import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
+import type { FileFacts, GraphDelta, GraphStore, LanguageDescriptor, Node } from "@ri-engine/rie-contracts";
+import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { afterEach, describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

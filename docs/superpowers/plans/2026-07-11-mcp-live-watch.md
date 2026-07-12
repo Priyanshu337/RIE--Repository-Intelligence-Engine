@@ -4,7 +4,7 @@
 
 **Goal:** `rie serve --mcp` keeps the knowledge graph continuously fresh by watching the repo and running debounced incremental rescans, and a root `.rieignore` file excludes paths from both scans and the watcher.
 
-**Architecture:** A new `loadRieignore` helper in `@priyanshu-dev0104/rie-core` is merged into the effective exclude set inside `runScan` (so every scan path honors it and the facts-cache key invalidates correctly). A new watcher module in `apps/cli` wraps Node's built-in `fs.watch(root, { recursive: true })` with an event filter (reusing discovery's exact exclusion predicate, exported from core) and a debounce-coalescing scheduler that serializes rescans against the already-open `SqliteGraphStore` shared with the MCP request loop. `serve.ts` wires it in, on by default.
+**Architecture:** A new `loadRieignore` helper in `@ri-engine/rie-core` is merged into the effective exclude set inside `runScan` (so every scan path honors it and the facts-cache key invalidates correctly). A new watcher module in `apps/cli` wraps Node's built-in `fs.watch(root, { recursive: true })` with an event filter (reusing discovery's exact exclusion predicate, exported from core) and a debounce-coalescing scheduler that serializes rescans against the already-open `SqliteGraphStore` shared with the MCP request loop. `serve.ts` wires it in, on by default.
 
 **Tech Stack:** Node 20+ built-ins only (`fs.watch`, no chokidar — it is the *documented fallback*, not installed), TypeScript strict, vitest, better-sqlite3 (existing).
 
@@ -14,16 +14,16 @@
 
 - Node `>=20` (root `package.json` engines); ESM (`"type": "module"`); imports of local files use `.js` extensions.
 - **Zero new dependencies.** Watch library is built-in `fs.watch`; chokidar is deliberately NOT added.
-- `@priyanshu-dev0104/rie-core` stays pure of CLI concerns; the composition root is `apps/cli` (ProjectStructure.md). Core never imports from apps.
+- `@ri-engine/rie-core` stays pure of CLI concerns; the composition root is `apps/cli` (ProjectStructure.md). Core never imports from apps.
 - Fail-open everywhere: a watch/rescan error must never crash the MCP server or block a query (mirrors `rie hook`'s contract).
 - Determinism: nothing here may feed wall-clock or event ordering into graph content.
-- Diagnostics use the existing shape `{ code, severity, message, file?, hint? }` from `@priyanshu-dev0104/rie-contracts`. New code for bad `.rieignore` lines: `RIE1003` (verify unused first: `grep -rn "RIE1003" packages apps docs` → expect no code-assigning hits).
-- Conventional Commits; run tests via `pnpm --filter <pkg> test`; CLI tests execute the **built** CLI, so `pnpm build` before running `@priyanshu-dev0104/rie-cli` tests.
+- Diagnostics use the existing shape `{ code, severity, message, file?, hint? }` from `@ri-engine/rie-contracts`. New code for bad `.rieignore` lines: `RIE1003` (verify unused first: `grep -rn "RIE1003" packages apps docs` → expect no code-assigning hits).
+- Conventional Commits; run tests via `pnpm --filter <pkg> test`; CLI tests execute the **built** CLI, so `pnpm build` before running `@ri-engine/rie-cli` tests.
 - Lint/format is Biome: `pnpm lint` must pass; 2-space indent, double quotes.
 
 ---
 
-### Task 1: `.rieignore` parser + loader in `@priyanshu-dev0104/rie-core`
+### Task 1: `.rieignore` parser + loader in `@ri-engine/rie-core`
 
 **Files:**
 - Create: `packages/core/src/pipeline/rieignore.ts`
@@ -31,8 +31,8 @@
 - Test: `packages/core/test/rieignore.test.ts`
 
 **Interfaces:**
-- Consumes: `Diagnostic` type from `@priyanshu-dev0104/rie-contracts`.
-- Produces: `parseRieignore(content: string): RieignoreResult` and `loadRieignore(root: string): Promise<RieignoreResult>` where `RieignoreResult = { patterns: string[]; diagnostics: Diagnostic[] }`. Patterns come out normalized to the three `matchesExclude` forms (`dir/**`, `**/*.ext`, exact path). Task 2 calls `loadRieignore` inside `runScan`; Task 5 calls it from `fresh.ts`. Both import from `@priyanshu-dev0104/rie-core` (re-exported via `packages/core/src/index.ts`).
+- Consumes: `Diagnostic` type from `@ri-engine/rie-contracts`.
+- Produces: `parseRieignore(content: string): RieignoreResult` and `loadRieignore(root: string): Promise<RieignoreResult>` where `RieignoreResult = { patterns: string[]; diagnostics: Diagnostic[] }`. Patterns come out normalized to the three `matchesExclude` forms (`dir/**`, `**/*.ext`, exact path). Task 2 calls `loadRieignore` inside `runScan`; Task 5 calls it from `fresh.ts`. Both import from `@ri-engine/rie-core` (re-exported via `packages/core/src/index.ts`).
 
 - [ ] **Step 1: Verify RIE1003 is unassigned**
 
@@ -125,7 +125,7 @@ describe("loadRieignore", () => {
 
 - [ ] **Step 3: Run tests to verify they fail**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-core test -- rieignore`
+Run: `pnpm --filter @ri-engine/rie-core test -- rieignore`
 Expected: FAIL — `parseRieignore` / `loadRieignore` are not exported.
 
 - [ ] **Step 4: Implement the module**
@@ -143,7 +143,7 @@ Create `packages/core/src/pipeline/rieignore.ts`:
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Diagnostic } from "@priyanshu-dev0104/rie-contracts";
+import type { Diagnostic } from "@ri-engine/rie-contracts";
 
 export interface RieignoreResult {
   /** normalized into matchesExclude's three forms */
@@ -202,7 +202,7 @@ export * from "./pipeline/rieignore.js";
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-core test -- rieignore`
+Run: `pnpm --filter @ri-engine/rie-core test -- rieignore`
 Expected: PASS (all tests in the two describes).
 
 - [ ] **Step 6: Commit**
@@ -224,7 +224,7 @@ git commit -m "feat(core): .rieignore v1 parser + loader (RIE1003 for unsupporte
 
 **Interfaces:**
 - Consumes: `loadRieignore` from Task 1; existing `discoverFiles`, `matchesExclude`, `EXCLUDED_DIRS`, `EXCLUDED_FILES` in `discovery.ts`; `runScan` options (`exclude` is analysis-affecting and already in the facts-cache `versionKey`).
-- Produces: (a) `runScan` transparently honors `<root>/.rieignore` — patterns merge into the effective exclude used for BOTH discovery and the cache `versionKey`; (b) `isExcludedPath(rel: string, exclude?: readonly string[]): boolean` exported from `@priyanshu-dev0104/rie-core` — the single predicate Task 4's watcher uses. `EXCLUDED_DIRS: ReadonlySet<string>` and `EXCLUDED_FILES: ReadonlySet<string>` become exported.
+- Produces: (a) `runScan` transparently honors `<root>/.rieignore` — patterns merge into the effective exclude used for BOTH discovery and the cache `versionKey`; (b) `isExcludedPath(rel: string, exclude?: readonly string[]): boolean` exported from `@ri-engine/rie-core` — the single predicate Task 4's watcher uses. `EXCLUDED_DIRS: ReadonlySet<string>` and `EXCLUDED_FILES: ReadonlySet<string>` become exported.
 
 - [ ] **Step 1: Write the failing predicate tests**
 
@@ -275,7 +275,7 @@ describe("isExcludedPath", () => {
 Append to `packages/core/test/rieignore.test.ts` (add imports at top of file: `import { mkdir } from "node:fs/promises";` merged into the existing `node:fs/promises` import, plus the two below):
 
 ```ts
-import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import { defaultLanguages } from "@ri-engine/rie-lang-typescript";
 import { runScan } from "../src/index.js";
 ```
 
@@ -334,7 +334,7 @@ describe("runScan honors .rieignore", () => {
 
 - [ ] **Step 3: Run tests to verify they fail**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-core test -- rieignore discovery-predicate`
+Run: `pnpm --filter @ri-engine/rie-core test -- rieignore discovery-predicate`
 Expected: FAIL — `isExcludedPath` not exported; `.rieignore` scan tests fail (`file:src/b.gen.ts` still present).
 
 - [ ] **Step 4: Implement — discovery predicate**
@@ -406,12 +406,12 @@ export { EXCLUDED_DIRS, EXCLUDED_FILES, isExcludedPath, matchesExclude } from ".
 
 - [ ] **Step 6: Run tests to verify they pass**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-core test -- rieignore discovery-predicate`
+Run: `pnpm --filter @ri-engine/rie-core test -- rieignore discovery-predicate`
 Expected: PASS.
 
 - [ ] **Step 7: Run the whole core suite (regression: cache-key change is compatible — no `.rieignore` means identical key inputs)**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-core test`
+Run: `pnpm --filter @ri-engine/rie-core test`
 Expected: PASS — determinism/incremental property tests unaffected.
 
 - [ ] **Step 8: Commit**
@@ -544,7 +544,7 @@ describe("createRefreshScheduler", () => {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
+Run: `pnpm --filter @ri-engine/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
 Expected: FAIL — `createRefreshScheduler` does not exist. (Direct vitest here — this test imports `src/`, not `dist/`, so no build needed.)
 
 - [ ] **Step 3: Implement the scheduler**
@@ -617,7 +617,7 @@ export function createRefreshScheduler(opts: {
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
+Run: `pnpm --filter @ri-engine/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
 Expected: PASS (5 tests).
 
 - [ ] **Step 5: Commit**
@@ -636,7 +636,7 @@ git commit -m "feat(cli): debounce-coalescing refresh scheduler for serve watch 
 - Test: `apps/cli/test/watcher.test.ts` (append)
 
 **Interfaces:**
-- Consumes: `createRefreshScheduler` (Task 3); `isExcludedPath` from `@priyanshu-dev0104/rie-core` (Task 2).
+- Consumes: `createRefreshScheduler` (Task 3); `isExcludedPath` from `@ri-engine/rie-core` (Task 2).
 - Produces: `startWatcher(opts: WatcherOptions): RepoWatcher | undefined` where `WatcherOptions = { root: string; debounceMs: number; getExclude: () => readonly string[]; rescan: () => Promise<void> }` and `RepoWatcher = { close(): Promise<void> }`. Returns `undefined` when watching is unavailable (fail-open — Task 5's serve continues without live refresh). `getExclude` is a callback so the filter always sees the current merged excludes (config + `.rieignore`, refreshed after each rescan by Task 5).
 
 - [ ] **Step 1: Write the failing tests**
@@ -710,12 +710,12 @@ describe("startWatcher (real fs events)", () => {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
+Run: `pnpm --filter @ri-engine/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
 Expected: FAIL — `startWatcher` is not exported.
 
 - [ ] **Step 3: Implement startWatcher**
 
-Append to `apps/cli/src/mcp/watcher.ts` (add imports at top: `import { watch } from "node:fs";` and `import { isExcludedPath } from "@priyanshu-dev0104/rie-core";`):
+Append to `apps/cli/src/mcp/watcher.ts` (add imports at top: `import { watch } from "node:fs";` and `import { isExcludedPath } from "@ri-engine/rie-core";`):
 
 ```ts
 export interface WatcherOptions {
@@ -786,8 +786,8 @@ export function startWatcher(opts: WatcherOptions): RepoWatcher | undefined {
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `pnpm --filter @priyanshu-dev0104/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
-Expected: PASS (7 tests). Note: `@priyanshu-dev0104/rie-core` must be built for the import to resolve — if it fails with a module-resolution error, run `pnpm build` first.
+Run: `pnpm --filter @ri-engine/rie-cli exec vitest run --config ../../vitest.config.ts test/watcher.test.ts`
+Expected: PASS (7 tests). Note: `@ri-engine/rie-core` must be built for the import to resolve — if it fails with a module-resolution error, run `pnpm build` first.
 
 - [ ] **Step 5: Commit**
 
@@ -807,12 +807,12 @@ git commit -m "feat(cli): fs.watch repo watcher with shared exclusion filter, fa
 - Test: covered by Task 6's e2e; this task must keep `apps/cli/test/mcp.test.ts` green.
 
 **Interfaces:**
-- Consumes: `startWatcher` (Task 4), `loadRieignore` from `@priyanshu-dev0104/rie-core` (Task 1), existing `openFreshStore`/`serveMcp`/`takeOption`.
+- Consumes: `startWatcher` (Task 4), `loadRieignore` from `@ri-engine/rie-core` (Task 1), existing `openFreshStore`/`serveMcp`/`takeOption`.
 - Produces: `FreshStore` grows two members — `rescan(): Promise<void>` (re-runs the same incremental scan; prints only `error`-severity diagnostics to avoid per-save warning spam) and `exclude(): readonly string[]` (current config ∪ `.rieignore` excludes, refreshed by each `rescan`). Serve flags: `--no-watch`, `--debounce <ms>` (default 300); `--no-scan` implies no watching.
 
 - [ ] **Step 1: Extend fresh.ts**
 
-Replace the body of `apps/cli/src/commands/fresh.ts` below the imports (add `import { loadRieignore, runScan } from "@priyanshu-dev0104/rie-core";` replacing the existing `runScan` import) with:
+Replace the body of `apps/cli/src/commands/fresh.ts` below the imports (add `import { loadRieignore, runScan } from "@ri-engine/rie-core";` replacing the existing `runScan` import) with:
 
 ```ts
 export interface FreshStore {
@@ -888,7 +888,7 @@ Replace `apps/cli/src/commands/serve.ts` contents:
  * disables, --no-scan implies it (opting out of freshness opts out of
  * live refresh too).
  */
-import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
+import { EXIT_CODES } from "@ri-engine/rie-contracts";
 import { serveMcp } from "../mcp/server.js";
 import { startWatcher } from "../mcp/watcher.js";
 import { parseTargetArgs, takeOption } from "./common.js";
@@ -955,7 +955,7 @@ Change the Usage line `rie serve --mcp [path]` to `rie serve --mcp [path] [--no-
 
 - [ ] **Step 4: Build and run the existing CLI suite (regression)**
 
-Run: `pnpm build && pnpm --filter @priyanshu-dev0104/rie-cli test`
+Run: `pnpm build && pnpm --filter @ri-engine/rie-cli test`
 Expected: PASS — `mcp.test.ts` still passes (its fixture server now watches; behavior of existing assertions unchanged). Watch out for the suite hanging: if a test leaks a serve process, the watcher must not keep the event loop pinned beyond `server.kill()` — the child dies with the kill, so no change expected.
 
 - [ ] **Step 5: Commit**
@@ -973,7 +973,7 @@ git commit -m "feat(cli): rie serve --mcp watches by default (--no-watch, --debo
 - Test: `apps/cli/test/watch-live.test.ts` (new)
 
 **Interfaces:**
-- Consumes: the built CLI (`apps/cli/dist/src/index.js`), `loadFixture` from `@priyanshu-dev0104/rie-testkit` (copies `fixtures/ts-small` to a temp dir), the JSON-RPC harness pattern from `apps/cli/test/mcp.test.ts`.
+- Consumes: the built CLI (`apps/cli/dist/src/index.js`), `loadFixture` from `@ri-engine/rie-testkit` (copies `fixtures/ts-small` to a temp dir), the JSON-RPC harness pattern from `apps/cli/test/mcp.test.ts`.
 - Produces: nothing — proof the feature works end-to-end (spec test 2 + the `--no-watch` negative).
 
 - [ ] **Step 1: Write the e2e test**
@@ -991,7 +991,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
+import { loadFixture } from "@ri-engine/rie-testkit";
 import { describe, expect, test } from "vitest";
 
 const cliEntry = fileURLToPath(new URL("../dist/src/index.js", import.meta.url));
@@ -1106,7 +1106,7 @@ describe("serve --mcp live watch", () => {
 
 - [ ] **Step 2: Build, then run the e2e**
 
-Run: `pnpm build && pnpm --filter @priyanshu-dev0104/rie-cli exec vitest run --config ../../vitest.config.ts test/watch-live.test.ts`
+Run: `pnpm build && pnpm --filter @ri-engine/rie-cli exec vitest run --config ../../vitest.config.ts test/watch-live.test.ts`
 Expected: PASS (2 tests). If the first test times out, debug order: (1) does stderr show a rescan error line? (2) does `rie scan` on the temp fixture pick up the appended function at all? (3) is the fs event arriving (add a temporary stderr print in the watcher's change handler)?
 
 - [ ] **Step 3: Run the full repo gate**

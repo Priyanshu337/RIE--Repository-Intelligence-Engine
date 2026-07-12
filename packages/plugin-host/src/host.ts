@@ -16,7 +16,7 @@ import {
   type RiePlugin,
   type RunContext,
   validateOutput,
-} from "@priyanshu-dev0104/rie-contracts";
+} from "@ri-engine/rie-contracts";
 import { createGraphQuery } from "./query.js";
 
 /** minimal semver-range matcher: "*", exact, and caret ranges (pre-1.0 aware) */

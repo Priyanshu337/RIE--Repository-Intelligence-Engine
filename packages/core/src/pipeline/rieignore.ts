@@ -14,7 +14,7 @@
  */
 import { readFile, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import type { Diagnostic } from "@priyanshu-dev0104/rie-contracts";
+import type { Diagnostic } from "@ri-engine/rie-contracts";
 
 export const MAX_RIEIGNORE_ANCESTOR_DEPTH = 32;
 

@@ -1,6 +1,6 @@
 /**
  * The engine's storage abstraction (docs/05-KnowledgeGraph/GraphSchema.md).
- * SQLite is the default implementation (ADR-007); @priyanshu-dev0104/rie-core depends only on
+ * SQLite is the default implementation (ADR-007); @ri-engine/rie-core depends only on
  * this interface, never a concrete store.
  */
 import type { Edge, GraphDelta, Node, StoreOptions } from "./entities.js";

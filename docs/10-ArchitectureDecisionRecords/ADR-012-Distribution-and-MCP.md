@@ -19,7 +19,7 @@ Meanwhile, RIE already commits to a read-only, capability-gated `GraphQuery` API
 ## Rationale
 
 - **Distribution is where the incumbent won.** Matching the surface is table stakes; differentiation happens in graph quality once users arrive.
-- **Near-zero architectural cost.** All three surfaces are edge/composition-root concerns (`03-Architecture/ModuleBoundaries.md`): the MCP server and installers live in `@priyanshu-dev0104/rie-cli` (or a small `@rie/mcp` package implementing the host side); the core is untouched. No new dependencies enter `@priyanshu-dev0104/rie-core`.
+- **Near-zero architectural cost.** All three surfaces are edge/composition-root concerns (`03-Architecture/ModuleBoundaries.md`): the MCP server and installers live in `@ri-engine/rie-cli` (or a small `@rie/mcp` package implementing the host side); the core is untouched. No new dependencies enter `@ri-engine/rie-core`.
 - **Determinism unaffected.** Serving and installing are outside graph construction; `ADR-003` invariants hold.
 - **Hooks make incrementality visible.** `ADR-009`'s value is abstract until users see the graph stay fresh for free.
 

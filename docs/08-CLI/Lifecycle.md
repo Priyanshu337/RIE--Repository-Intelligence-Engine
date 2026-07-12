@@ -1,6 +1,6 @@
 # CLI Lifecycle & Run Orchestration
 
-What happens from `rie <command>` to exit. The **run orchestrator** (in `@priyanshu-dev0104/rie-cli` + `@priyanshu-dev0104/rie-core`) sequences config loading, the pipeline, plugin execution, and reporting. Pipeline internals: `06-Pipeline/`. Commands: `Commands.md`.
+What happens from `rie <command>` to exit. The **run orchestrator** (in `@ri-engine/rie-cli` + `@ri-engine/rie-core`) sequences config loading, the pipeline, plugin execution, and reporting. Pipeline internals: `06-Pipeline/`. Commands: `Commands.md`.
 
 ## End-to-end lifecycle
 
