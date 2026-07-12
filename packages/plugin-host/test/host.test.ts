@@ -6,8 +6,8 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { GraphDelta, Output, RiePlugin, RunContext } from "@rie/contracts";
-import { SqliteGraphStore } from "@rie/graph-store-sqlite";
+import type { GraphDelta, Output, RiePlugin, RunContext } from "rie-contracts";
+import { SqliteGraphStore } from "rie-graph-store-sqlite";
 import { afterEach, describe, expect, test } from "vitest";
 import { runPlugins, semverSatisfies } from "../src/index.js";
 

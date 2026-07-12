@@ -13,7 +13,7 @@ Config philosophy applied across all forms of RIE (CLI, library, VS Code, hosted
 
 ## Single source of truth: the schema
 
-The config schema is defined once (zod) in `@rie/contracts` and reused everywhere:
+The config schema is defined once (zod) in `rie-contracts` and reused everywhere:
 
 ```ts
 export const RieConfigSchema = z.object({ /* discovery, languages, graph, cache, plugins, log */ });

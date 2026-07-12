@@ -47,7 +47,7 @@ No core or plugin changes. This is the payoff of the storage abstraction and the
 
 - New API versions are additive (minor) when possible; breaking changes (major) come with a **migration guide** and a **deprecation window** (≥ one minor cycle, target one major line).
 - The host refuses incompatible plugins with a clear, actionable error rather than misbehaving (`07-Plugins/PluginArchitecture.md`).
-- `@rie/contracts` as a peer dependency ensures one shared API version (`12-Engineering-Standards/DependencyManagement.md`).
+- `rie-contracts` as a peer dependency ensures one shared API version (`12-Engineering-Standards/DependencyManagement.md`).
 
 ## Version-transition migrations (V1→V5)
 

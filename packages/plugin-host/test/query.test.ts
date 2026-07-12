@@ -3,8 +3,8 @@
  * point lookups, adjacency pairs, budgeted subgraph expansion with
  * deterministic ranking, derived helpers, shortest path.
  */
-import type { Edge, GraphDelta, Node } from "@rie/contracts";
-import { SqliteGraphStore } from "@rie/graph-store-sqlite";
+import type { Edge, GraphDelta, Node } from "rie-contracts";
+import { SqliteGraphStore } from "rie-graph-store-sqlite";
 import { afterEach, describe, expect, test } from "vitest";
 import { createGraphQuery, shortestPath } from "../src/index.js";
 

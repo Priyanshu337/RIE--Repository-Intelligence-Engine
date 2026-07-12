@@ -50,7 +50,7 @@ interface Output {
 | `report/v1` | intelligence plugins, ci-gate | findings list `{ code, severity, location, message }` |
 | `graph-export/v1` | export | serialized graph (json/graphml/cypher) |
 
-Schemas are defined (zod/JSON Schema) in `@rie/contracts` and published so external consumers can validate too.
+Schemas are defined (zod/JSON Schema) in `rie-contracts` and published so external consumers can validate too.
 
 ## Versioning policy
 
@@ -67,7 +67,7 @@ Follows the project versioning strategy (`12-Engineering-Standards/VersioningStr
 - Regressions caught at the output boundary.
 
 **Negative / costs**
-- Schema definition/maintenance overhead (mitigated: small, shared, in `@rie/contracts`).
+- Schema definition/maintenance overhead (mitigated: small, shared, in `rie-contracts`).
 - Plugins must conform (mitigated: validation + helpful errors guide authors).
 
 **Neutral**

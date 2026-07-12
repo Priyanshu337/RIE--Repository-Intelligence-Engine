@@ -4,7 +4,7 @@
  * and validates the file against the contracts zod schema; `init` and
  * env-layer display are V1-hardening follow-ups.
  */
-import { EXIT_CODES } from "@rie/contracts";
+import { EXIT_CODES } from "rie-contracts";
 import { ALL_LANGUAGES } from "../languages.js";
 import { parseTargetArgs } from "./common.js";
 import { loadConfig } from "./config-file.js";

@@ -20,7 +20,7 @@ When RIE becomes a hosted, multi-tenant service, asynchronous, decoupled process
 flowchart TB
     trigger["Triggers: API request · git webhook · schedule"] --> enq[Enqueue scan job]
     enq --> q[(Job queue)]
-    q --> workers[Worker fleet<br/>= @rie/core]
+    q --> workers[Worker fleet<br/>= rie-core]
     workers --> done[Emit events: scan.completed, graph.updated]
     done --> bus[(Event bus)]
     bus --> notify[Webhooks / subscriptions]
@@ -45,7 +45,7 @@ flowchart TB
 2. **Commands vs events.** Queues carry *commands* (do this scan); the bus carries *facts* (this happened). Don't conflate.
 3. **Backpressure & fairness.** Autoscale workers on queue depth; per-tenant quotas prevent noisy neighbors.
 4. **Observability.** Every job/event is traced with a correlation id (`13-Operations/Observability.md`).
-5. **Core stays synchronous & pure.** `@rie/core` runs a scan synchronously within a worker; async/messaging is entirely a *host* concern — the engine never depends on a broker.
+5. **Core stays synchronous & pure.** `rie-core` runs a scan synchronously within a worker; async/messaging is entirely a *host* concern — the engine never depends on a broker.
 
 ## The boundary (why this is honest scoping)
 
@@ -64,4 +64,4 @@ The **per-scan** model is identical; V5 wraps it in distribution infrastructure.
 2. V5 scans are async, idempotent jobs; queues carry commands, bus carries facts.
 3. Idempotency leverages determinism + idempotent deltas (at-least-once safe).
 4. Autoscale on queue depth; per-tenant fairness.
-5. `@rie/core` never depends on messaging infra (host concern only).
+5. `rie-core` never depends on messaging infra (host concern only).

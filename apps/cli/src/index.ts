@@ -2,10 +2,10 @@
 /**
  * The `rie` composition root (docs/12-Engineering-Standards/ProjectStructure.md):
  * concrete store, language adapters, and first-party plugins are injected
- * here, never inside @rie/core. Command dispatch is a small hand-rolled
+ * here, never inside rie-core. Command dispatch is a small hand-rolled
  * switch; a proper parser is worth it once the surface grows further (M4).
  */
-import { EXIT_CODES } from "@rie/contracts";
+import { EXIT_CODES } from "rie-contracts";
 import { runConfigCommand } from "./commands/config.js";
 import { runContextCommand } from "./commands/context.js";
 import { runGraphCommand } from "./commands/graph.js";

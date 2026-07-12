@@ -23,7 +23,7 @@ A natural candidate was **Kùzu**, an embedded property-graph database with Cyph
 
 **Define storage behind a `GraphStore` interface, and ship SQLite as the default backend.**
 
-- The core (`@rie/core`) depends **only** on the `GraphStore` interface (`03-Architecture/ModuleBoundaries.md`); it never imports a concrete store.
+- The core (`rie-core`) depends **only** on the `GraphStore` interface (`03-Architecture/ModuleBoundaries.md`); it never imports a concrete store.
 - The **default implementation** is SQLite: `better-sqlite3` (native) in the CLI, `wa-sqlite` (WASM) in editor/browser. Schema and query realization in `05-KnowledgeGraph/GraphSchema.md`.
 - Alternate backends (embedded property graph, server graph DB, in-memory) are **pluggable** implementations of the same interface, selected at the composition root.
 

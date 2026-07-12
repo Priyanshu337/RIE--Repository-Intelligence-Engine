@@ -6,9 +6,9 @@
  */
 import { access } from "node:fs/promises";
 import { resolve } from "node:path";
-import { type Edge, EXIT_CODES, type Node } from "@rie/contracts";
-import { SqliteGraphStore } from "@rie/graph-store-sqlite";
-import { createGraphQuery, resolveNodeRef, shortestPath } from "@rie/plugin-host";
+import { type Edge, EXIT_CODES, type Node } from "rie-contracts";
+import { SqliteGraphStore } from "rie-graph-store-sqlite";
+import { createGraphQuery, resolveNodeRef, shortestPath } from "rie-plugin-host";
 import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { openFreshStore } from "./fresh.js";
 

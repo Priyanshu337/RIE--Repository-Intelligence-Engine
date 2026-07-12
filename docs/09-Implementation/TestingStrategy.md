@@ -17,7 +17,7 @@ flowchart TB
 ## Test types
 
 ### Unit tests (most)
-Pure stage functions and adapters, with in-memory fakes of `GraphStore`/`Parser` (`@rie/testkit`). Fast, isolated. Every non-trivial function.
+Pure stage functions and adapters, with in-memory fakes of `GraphStore`/`Parser` (`rie-testkit`). Fast, isolated. Every non-trivial function.
 
 ### Golden-file / snapshot tests (the backbone)
 Because stages are deterministic, each stage's output on a fixture is snapshotted and compared:
@@ -40,13 +40,13 @@ Invoke the built `rie` binary against fixture repos; assert stdout/`--json`/exit
 ### Accuracy evaluation (quality, not just correctness)
 - **Edge accuracy:** a labeled subset of fixture repos with known imports/calls; measure precision/recall of resolved edges (target ≥95%, `00-Overview/SuccessMetrics.md`).
 - **AI-context win-rate:** blind eval of `ai-context` bundles vs **both** a flat-dump baseline (repomix) **and** the incumbent (`graphify query`); and an **agent-task harness** measuring task success with RIE context vs both baselines (M3 gate).
-- **ID-stability contract tests:** node/edge ID derivation rules (`03-Architecture/DataFlow.md` §Identity) are locked by dedicated contract tests in `@rie/testkit` from M0 — before any pipeline code. Rationale: the incumbent's most persistent bug class is ID drift between producers (ghost/duplicate nodes); a single source of truth plus a contract test is the structural fix.
+- **ID-stability contract tests:** node/edge ID derivation rules (`03-Architecture/DataFlow.md` §Identity) are locked by dedicated contract tests in `rie-testkit` from M0 — before any pipeline code. Rationale: the incumbent's most persistent bug class is ID drift between producers (ghost/duplicate nodes); a single source of truth plus a contract test is the structural fix.
 
 ## Fixtures
 
 - `fixtures/` holds curated repos: `small`, `medium`, `large`, plus language-specific and pathological cases (syntax errors, cycles, barrel files, monorepo, mixed languages).
 - Fixtures are versioned with the tests; the `large` fixture doubles as the perf benchmark input (`13-Operations/Performance.md`).
-- `@rie/testkit` provides loaders, graph assertions (`expectEdge`, `expectSymbol`), and golden helpers.
+- `rie-testkit` provides loaders, graph assertions (`expectEdge`, `expectSymbol`), and golden helpers.
 - **Worked-example corpora (public):** a `worked/` directory holds real input corpora with committed RIE outputs (graph stats, report, context bundle) so anyone can reproduce our token-efficiency and quality claims — the benchmark convention proven by Graphify.
 - Per-language convention: every language adapter ships fixture files + one test file per resolver (import, call, hierarchy).
 
@@ -66,7 +66,7 @@ The graph-hash makes determinism *checkable*: it's asserted in golden tests, the
 
 ## Coverage policy
 
-- Coverage is a **guardrail, not a target**: gate on core packages (`@rie/core`, `@rie/contracts`, store, host) with a sensible floor; don't chase 100% on glue/CLI.
+- Coverage is a **guardrail, not a target**: gate on core packages (`rie-core`, `rie-contracts`, store, host) with a sensible floor; don't chase 100% on glue/CLI.
 - Prefer meaningful golden/property tests over line-coverage theater.
 
 ## CI integration

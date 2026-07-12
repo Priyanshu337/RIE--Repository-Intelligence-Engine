@@ -61,7 +61,7 @@ watcher with a `rescan` callback that re-runs the same `runScan` invocation
 `openFreshStore` used (same config-loaded excludes, languages, cacheDir). `--no-scan`
 implies no watching — a user who opted out of freshness opted out of live refresh too.
 
-**3. `.rieignore` loading (in `@rie/core`).** A new exported helper
+**3. `.rieignore` loading (in `rie-core`).** A new exported helper
 `loadRieignore(root): { patterns: string[]; diagnostics: Diagnostic[] }` reads and
 parses `<root>/.rieignore`. `runScan` calls it and merges the patterns into
 `options.exclude` before discovery (and before the cache key is computed, so the
@@ -73,7 +73,7 @@ caller changes. Because `exclude` is analysis-affecting and already part of the
 facts-cache key, editing `.rieignore` invalidates correctly for free, and the
 incremental delta drops newly-ignored files from the graph on the next scan.
 
-**4. Shared filter constants (exported from `@rie/core`).** `EXCLUDED_DIRS`,
+**4. Shared filter constants (exported from `rie-core`).** `EXCLUDED_DIRS`,
 `EXCLUDED_FILES`, and `matchesExclude` move from module-private to exported so the
 watcher reuses discovery's exact filter — one source of truth, no drift. `.rie/` is
 already in `EXCLUDED_DIRS`, which is what prevents the graph-write → watch-event →

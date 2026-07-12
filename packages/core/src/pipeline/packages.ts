@@ -6,7 +6,7 @@
  * info diagnostics, never fabricated Package nodes.
  */
 import { builtinModules } from "node:module";
-import type { Diagnostic, FileFacts, ImportKind } from "@rie/contracts";
+import type { Diagnostic, FileFacts, ImportKind } from "rie-contracts";
 
 export interface ManifestInfo {
   /** repo-relative POSIX path of the package.json */

@@ -1,7 +1,7 @@
 {
-  "name": "@rie/lang-typescript",
+  "name": "rie-lang-typescript",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/src/index.js",
@@ -22,7 +22,7 @@
     "test": "vitest run --config ../../vitest.config.ts"
   },
   "dependencies": {
-    "@rie/contracts": "workspace:*",
+    "rie-contracts": "workspace:*",
     "tree-sitter": "^0.21.1",
     "tree-sitter-javascript": "^0.23.1",
     "tree-sitter-typescript": "^0.23.2"

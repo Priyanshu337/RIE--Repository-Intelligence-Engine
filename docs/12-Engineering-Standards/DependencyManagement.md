@@ -11,7 +11,7 @@ How RIE manages third-party and internal dependencies. *Reusable standard.* Pack
 ## Internal dependencies
 
 - Internal packages reference each other via `workspace:*`.
-- Dependency **direction is enforced** (`03-Architecture/ModuleBoundaries.md`): `@rie/core` → `@rie/contracts` only; concretions depend on contracts; apps compose. CI runs dependency-cruiser + a `@rie/core` allow-list check + cycle detection.
+- Dependency **direction is enforced** (`03-Architecture/ModuleBoundaries.md`): `rie-core` → `rie-contracts` only; concretions depend on contracts; apps compose. CI runs dependency-cruiser + a `rie-core` allow-list check + cycle detection.
 
 ## Adding a third-party dependency (the bar)
 
@@ -44,7 +44,7 @@ Additions are justified in the PR. Heavy or risky deps are challenged in review.
 
 - **Runtime deps:** caret ranges (`^`) for libraries, but the committed lockfile pins exact resolved versions — reproducible installs, controlled updates.
 - **Native/security-sensitive deps:** exact pins, updated deliberately.
-- **peerDependencies** for the plugin API: plugins declare `@rie/contracts` as a peer within a compatible range so the host's version is used (avoids duplicate/incompatible contract copies) — see `VersioningStrategy.md`.
+- **peerDependencies** for the plugin API: plugins declare `rie-contracts` as a peer within a compatible range so the host's version is used (avoids duplicate/incompatible contract copies) — see `VersioningStrategy.md`.
 
 ## Supply-chain posture
 
@@ -57,5 +57,5 @@ Additions are justified in the PR. Heavy or risky deps are challenged in review.
 1. Lockfile committed; CI uses `--frozen-lockfile`.
 2. New runtime deps justified (necessity/fit/security/license).
 3. Native deps have prebuilds + WASM fallback and pinned versions.
-4. Boundary/cycle checks pass; `@rie/core` deps = contracts only.
+4. Boundary/cycle checks pass; `rie-core` deps = contracts only.
 5. Plugin API delivered via peerDependency ranges, not bundled copies.

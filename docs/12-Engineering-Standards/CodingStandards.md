@@ -11,7 +11,7 @@ Conventions for RIE's TypeScript codebase. *Reusable across TS projects; RIE spe
 
 ## Types as the contract
 
-- **Public APIs are fully typed** and exported from `@rie/contracts`. The plugin API, graph schema, and config schema are types first.
+- **Public APIs are fully typed** and exported from `rie-contracts`. The plugin API, graph schema, and config schema are types first.
 - **Prefer `interface` for object contracts**, `type` for unions/utility types.
 - **Discriminated unions** for variant data (e.g. `AstKind`, `Diagnostic.severity`) with exhaustive `switch` (`never` default) so adding a case is a compile error until handled.
 - **Branded types** for IDs where useful (`NodeId`, `EdgeId`) to prevent mixing.
@@ -63,7 +63,7 @@ Conventions for RIE's TypeScript codebase. *Reusable across TS projects; RIE spe
 
 ## Documentation in code
 
-- Exported symbols in `@rie/contracts` have TSDoc (feeds the docs plugin and editor tooling).
+- Exported symbols in `rie-contracts` have TSDoc (feeds the docs plugin and editor tooling).
 - Each package `README.md` states purpose + minimal usage.
 
 ## Enforcement

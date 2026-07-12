@@ -1,7 +1,7 @@
 {
-  "name": "@rie/plugin-report",
+  "name": "rie-plugin-report",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/src/index.js",
@@ -22,14 +22,14 @@
     "test": "vitest run --config ../../vitest.config.ts --passWithNoTests"
   },
   "dependencies": {
-    "@rie/contracts": "workspace:*"
+    "rie-contracts": "workspace:*"
   },
   "devDependencies": {
-    "@rie/core": "workspace:*",
-    "@rie/graph-store-sqlite": "workspace:*",
-    "@rie/lang-typescript": "workspace:*",
-    "@rie/plugin-host": "workspace:*",
-    "@rie/testkit": "workspace:*",
+    "rie-core": "workspace:*",
+    "rie-graph-store-sqlite": "workspace:*",
+    "rie-lang-typescript": "workspace:*",
+    "rie-plugin-host": "workspace:*",
+    "rie-testkit": "workspace:*",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

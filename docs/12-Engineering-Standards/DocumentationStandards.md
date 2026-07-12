@@ -36,7 +36,7 @@ How RIE's documentation is written and kept accurate. *Reusable standard.* Cover
 
 ## Code documentation (TSDoc)
 
-- Every exported symbol in `@rie/contracts` (and public package APIs) has TSDoc: purpose, params, returns, and an example for non-obvious APIs.
+- Every exported symbol in `rie-contracts` (and public package APIs) has TSDoc: purpose, params, returns, and an example for non-obvious APIs.
 - TSDoc is the source for the docs plugin's API reference and for editor hovers — so it must be accurate.
 - Comments explain **why**; the code shows **what**. Match surrounding comment density.
 
@@ -44,7 +44,7 @@ How RIE's documentation is written and kept accurate. *Reusable standard.* Cover
 
 Docs rot when decoupled from code. Countermeasures:
 - **Docs live in-repo** and are reviewed in the same PRs as related changes ("code change touching architecture → update the doc" is a review expectation).
-- **Executable truth where possible:** examples in docs that can be tested (e.g. plugin example) are covered by tests; schema/diagnostic tables are generated or snapshot-checked against `@rie/contracts` where feasible.
+- **Executable truth where possible:** examples in docs that can be tested (e.g. plugin example) are covered by tests; schema/diagnostic tables are generated or snapshot-checked against `rie-contracts` where feasible.
 - **CI checks:** Mermaid render, internal link integrity, and (optionally) markdownlint + Vale for style (`13-Operations/CICD.md`).
 - **Terminology check:** cross-doc terms validated against the ubiquitous-language glossary.
 

@@ -5,7 +5,7 @@
  * span-scoped source excerpts) → markdown/xml/json. Fully offline and
  * deterministic; `--llm` answering is a separate, explicitly-gated follow-up.
  */
-import type { GraphQuery, Node, Output, RiePlugin, RunContext, Span } from "@rie/contracts";
+import type { GraphQuery, Node, Output, RiePlugin, RunContext, Span } from "rie-contracts";
 
 interface AiContextArgs {
   for?: string;

@@ -29,37 +29,37 @@ importers:
 
   apps/cli:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@rie/core':
+      rie-core:
         specifier: workspace:*
         version: link:../../packages/core
-      '@rie/graph-store-sqlite':
+      rie-graph-store-sqlite:
         specifier: workspace:*
         version: link:../../packages/graph-store-sqlite
-      '@rie/lang-python':
+      rie-lang-python:
         specifier: workspace:*
         version: link:../../packages/lang-python
-      '@rie/lang-typescript':
+      rie-lang-typescript:
         specifier: workspace:*
         version: link:../../packages/lang-typescript
-      '@rie/plugin-ai-context':
+      rie-plugin-ai-context:
         specifier: workspace:*
         version: link:../../packages/plugin-ai-context
-      '@rie/plugin-host':
+      rie-plugin-host:
         specifier: workspace:*
         version: link:../../packages/plugin-host
-      '@rie/plugin-report':
+      rie-plugin-report:
         specifier: workspace:*
         version: link:../../packages/plugin-report
     devDependencies:
-      '@rie/testkit':
-        specifier: workspace:*
-        version: link:../../packages/testkit
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
+      rie-testkit:
+        specifier: workspace:*
+        version: link:../../packages/testkit
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -85,25 +85,25 @@ importers:
 
   packages/core:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@rie/graph-store-sqlite':
-        specifier: workspace:*
-        version: link:../graph-store-sqlite
-      '@rie/lang-python':
-        specifier: workspace:*
-        version: link:../lang-python
-      '@rie/lang-typescript':
-        specifier: workspace:*
-        version: link:../lang-typescript
-      '@rie/testkit':
-        specifier: workspace:*
-        version: link:../testkit
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
+      rie-graph-store-sqlite:
+        specifier: workspace:*
+        version: link:../graph-store-sqlite
+      rie-lang-python:
+        specifier: workspace:*
+        version: link:../lang-python
+      rie-lang-typescript:
+        specifier: workspace:*
+        version: link:../lang-typescript
+      rie-testkit:
+        specifier: workspace:*
+        version: link:../testkit
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -113,12 +113,12 @@ importers:
 
   packages/graph-store-sqlite:
     dependencies:
-      '@rie/contracts':
-        specifier: workspace:*
-        version: link:../contracts
       better-sqlite3:
         specifier: ^12.4.1
         version: 12.11.1
+      rie-contracts:
+        specifier: workspace:*
+        version: link:../contracts
     devDependencies:
       '@types/better-sqlite3':
         specifier: ^7.6.13
@@ -135,7 +135,7 @@ importers:
 
   packages/lang-python:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
       tree-sitter:
@@ -157,7 +157,7 @@ importers:
 
   packages/lang-typescript:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
       tree-sitter:
@@ -182,28 +182,28 @@ importers:
 
   packages/plugin-ai-context:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@rie/core':
-        specifier: workspace:*
-        version: link:../core
-      '@rie/graph-store-sqlite':
-        specifier: workspace:*
-        version: link:../graph-store-sqlite
-      '@rie/lang-typescript':
-        specifier: workspace:*
-        version: link:../lang-typescript
-      '@rie/plugin-host':
-        specifier: workspace:*
-        version: link:../plugin-host
-      '@rie/testkit':
-        specifier: workspace:*
-        version: link:../testkit
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
+      rie-core:
+        specifier: workspace:*
+        version: link:../core
+      rie-graph-store-sqlite:
+        specifier: workspace:*
+        version: link:../graph-store-sqlite
+      rie-lang-typescript:
+        specifier: workspace:*
+        version: link:../lang-typescript
+      rie-plugin-host:
+        specifier: workspace:*
+        version: link:../plugin-host
+      rie-testkit:
+        specifier: workspace:*
+        version: link:../testkit
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -213,16 +213,16 @@ importers:
 
   packages/plugin-host:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@rie/graph-store-sqlite':
-        specifier: workspace:*
-        version: link:../graph-store-sqlite
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
+      rie-graph-store-sqlite:
+        specifier: workspace:*
+        version: link:../graph-store-sqlite
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -232,28 +232,28 @@ importers:
 
   packages/plugin-report:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:
-      '@rie/core':
-        specifier: workspace:*
-        version: link:../core
-      '@rie/graph-store-sqlite':
-        specifier: workspace:*
-        version: link:../graph-store-sqlite
-      '@rie/lang-typescript':
-        specifier: workspace:*
-        version: link:../lang-typescript
-      '@rie/plugin-host':
-        specifier: workspace:*
-        version: link:../plugin-host
-      '@rie/testkit':
-        specifier: workspace:*
-        version: link:../testkit
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
+      rie-core:
+        specifier: workspace:*
+        version: link:../core
+      rie-graph-store-sqlite:
+        specifier: workspace:*
+        version: link:../graph-store-sqlite
+      rie-lang-typescript:
+        specifier: workspace:*
+        version: link:../lang-typescript
+      rie-plugin-host:
+        specifier: workspace:*
+        version: link:../plugin-host
+      rie-testkit:
+        specifier: workspace:*
+        version: link:../testkit
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -263,7 +263,7 @@ importers:
 
   packages/testkit:
     dependencies:
-      '@rie/contracts':
+      rie-contracts:
         specifier: workspace:*
         version: link:../contracts
     devDependencies:

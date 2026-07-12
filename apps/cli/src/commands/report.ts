@@ -3,9 +3,9 @@
  * the deterministic repository summary, freshness-ensured.
  */
 import { writeFile } from "node:fs/promises";
-import { EXIT_CODES } from "@rie/contracts";
-import { runPlugins } from "@rie/plugin-host";
-import { reportPlugin } from "@rie/plugin-report";
+import { EXIT_CODES } from "rie-contracts";
+import { runPlugins } from "rie-plugin-host";
+import { reportPlugin } from "rie-plugin-report";
 import { parseTargetArgs, takeOption } from "./common.js";
 import { printDiagnostics } from "./diagnostics.js";
 import { openFreshStore } from "./fresh.js";

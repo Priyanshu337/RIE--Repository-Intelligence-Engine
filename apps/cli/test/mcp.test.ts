@@ -5,7 +5,7 @@
  */
 import { type ChildProcess, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadFixture } from "@rie/testkit";
+import { loadFixture } from "rie-testkit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 const cliEntry = fileURLToPath(new URL("../dist/src/index.js", import.meta.url));

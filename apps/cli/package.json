@@ -17,17 +17,17 @@
     "test": "vitest run --config ../../vitest.config.ts"
   },
   "dependencies": {
-    "@rie/contracts": "workspace:*",
-    "@rie/core": "workspace:*",
-    "@rie/graph-store-sqlite": "workspace:*",
-    "@rie/lang-python": "workspace:*",
-    "@rie/lang-typescript": "workspace:*",
-    "@rie/plugin-ai-context": "workspace:*",
-    "@rie/plugin-host": "workspace:*",
-    "@rie/plugin-report": "workspace:*"
+    "rie-contracts": "workspace:*",
+    "rie-core": "workspace:*",
+    "rie-graph-store-sqlite": "workspace:*",
+    "rie-lang-python": "workspace:*",
+    "rie-lang-typescript": "workspace:*",
+    "rie-plugin-ai-context": "workspace:*",
+    "rie-plugin-host": "workspace:*",
+    "rie-plugin-report": "workspace:*"
   },
   "devDependencies": {
-    "@rie/testkit": "workspace:*",
+    "rie-testkit": "workspace:*",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

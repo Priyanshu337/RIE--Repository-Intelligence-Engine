@@ -1,4 +1,4 @@
-# @rie/contracts
+# rie-contracts
 
 Types and interfaces only — the stable center of the monorepo (docs/12-Engineering-Standards/ProjectStructure.md).
 No package in the workspace should reimplement a shape defined here, and this package depends on

@@ -1,7 +1,7 @@
-# @rie/core
+# rie-core
 
 The engine: pipeline orchestration + graph builder (docs/03-Architecture/HighLevelDesign.md).
-In production this package depends only on `@rie/contracts`
+In production this package depends only on `rie-contracts`
 (docs/03-Architecture/ModuleBoundaries.md) — concrete stores, language adapters, and
 plugins are composed at the edge (`apps/cli`) and injected via `ScanOptions`.
 

@@ -17,7 +17,7 @@ import type {
   LanguageAnalyzer,
   Span,
   SymbolFact,
-} from "@rie/contracts";
+} from "rie-contracts";
 import Parser from "tree-sitter";
 import Python from "tree-sitter-python";
 import { chunkedParseInput } from "./parse-input.js";

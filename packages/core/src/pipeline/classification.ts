@@ -3,7 +3,7 @@
  * M1 scope: name/extension signals. Content sniffing, generated-file and
  * vendor detection land in Phase 2.
  */
-import type { FileKind, LanguageDescriptor } from "@rie/contracts";
+import type { FileKind, LanguageDescriptor } from "rie-contracts";
 
 const CONFIG_NAMES = new Set([
   "package.json",

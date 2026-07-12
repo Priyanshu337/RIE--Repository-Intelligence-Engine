@@ -2,7 +2,7 @@
  * Canonical, order-independent graph hash — the determinism signal surfaced
  * as `RunReport.graph.hash` and asserted by golden/property tests
  * (docs/09-Implementation/TestingStrategy.md). A single formula shared by
- * `@rie/core` (production) and `@rie/testkit` (assertions) avoids the two
+ * `rie-core` (production) and `rie-testkit` (assertions) avoids the two
  * implementations drifting apart.
  *
  * The formula is a versioned contract:

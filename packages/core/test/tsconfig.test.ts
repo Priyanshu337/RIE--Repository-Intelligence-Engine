@@ -2,7 +2,7 @@
  * tsconfig paths/baseUrl resolution (docs/09-Implementation/DevelopmentPlan.md
  * Phase 2: "import resolution (relative, workspace, tsconfig paths)").
  */
-import type { FileFacts, Span } from "@rie/contracts";
+import type { FileFacts, Span } from "rie-contracts";
 import { describe, expect, test } from "vitest";
 import { linkImports } from "../src/pipeline/link.js";
 import {

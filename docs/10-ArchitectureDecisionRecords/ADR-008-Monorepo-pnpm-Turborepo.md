@@ -15,7 +15,7 @@ RIE is many packages that version and evolve together: a core engine, a contract
 
 ## Rationale
 
-- **Shared contracts, atomic changes.** `@rie/contracts` is imported by everything; a monorepo lets a contract change + all consumers update in one atomic PR.
+- **Shared contracts, atomic changes.** `rie-contracts` is imported by everything; a monorepo lets a contract change + all consumers update in one atomic PR.
 - **Enforced boundaries.** Workspace package graph + dependency-cruiser rules enforce the dependency-inversion rules in `ModuleBoundaries.md`.
 - **Fast, cached builds.** Turborepo caches task outputs and runs only what changed — matching RIE's own incremental ethos and keeping CI fast.
 - **pnpm efficiency & strictness.** Content-addressed store (fast installs, low disk), and strict `node_modules` that prevents accidental phantom dependencies (reinforcing boundaries).

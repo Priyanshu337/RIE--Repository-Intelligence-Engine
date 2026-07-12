@@ -1,4 +1,4 @@
-# @rie/lang-python
+# rie-lang-python
 
 Python language adapter (docs/06-Pipeline/, ADR-006) — the second grammar
 family, proving the language-agnostic core (P5): the same `LanguageAnalyzer`
@@ -8,5 +8,5 @@ relative imports mapped to `./`-style specifiers, calls with `self.`
 receivers normalized onto the shared `this.` callee contract, and class
 bases as EXTENDS heritage. References extraction is a recorded follow-up.
 
-Depends only on `@rie/contracts` (plus tree-sitter-python); composed at the
+Depends only on `rie-contracts` (plus tree-sitter-python); composed at the
 edge (`apps/cli`).

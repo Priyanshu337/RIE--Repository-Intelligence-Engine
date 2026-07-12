@@ -3,7 +3,7 @@
  * (Commands.md): a handful of safe forms over GraphQuery primitives —
  * never raw SQL, never unbounded.
  */
-import type { GraphQuery, Node, NodeLabel } from "@rie/contracts";
+import type { GraphQuery, Node, NodeLabel } from "rie-contracts";
 
 export type ParsedQuery =
   | { kind: "callers" | "callees"; ref: string; depth: number }

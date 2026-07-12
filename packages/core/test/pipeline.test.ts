@@ -6,8 +6,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { FileFacts, LanguageDescriptor } from "@rie/contracts";
-import { expectEdge, expectNode } from "@rie/testkit";
+import type { FileFacts, LanguageDescriptor } from "rie-contracts";
+import { expectEdge, expectNode } from "rie-testkit";
 import { afterEach, describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

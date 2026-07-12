@@ -1,7 +1,7 @@
 {
-  "name": "@rie/testkit",
+  "name": "rie-testkit",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/src/index.js",
@@ -22,7 +22,7 @@
     "test": "vitest run --config ../../vitest.config.ts"
   },
   "dependencies": {
-    "@rie/contracts": "workspace:*"
+    "rie-contracts": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.1.0",

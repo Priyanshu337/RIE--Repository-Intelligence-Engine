@@ -8,7 +8,7 @@ How the Knowledge Graph is read. This defines the **read-only** `GraphQuery` API
 2. **Backend-agnostic** — the same API works over SQLite (CTEs) or a Cypher engine.
 3. **Bounded** — traversals are depth/edge/count-limited by default to prevent pathological queries on huge graphs.
 4. **Streaming** — results are async-iterable so large result sets don't force full materialization.
-5. **Typed** — nodes/edges are typed per `@rie/contracts`; no stringly-typed rows leak out.
+5. **Typed** — nodes/edges are typed per `rie-contracts`; no stringly-typed rows leak out.
 
 ## The API surface
 
@@ -133,7 +133,7 @@ Guidance: prefer indexed filters; avoid deep unbounded expansions; use `subgraph
 
 ## Read-only enforcement
 
-The object handed to plugins is a `GraphQuery`, which exposes **no write methods**. The `GraphStore.applyDelta` write path is available only to the graph builder in `@rie/core`, never through the plugin host (`07-Plugins/PluginArchitecture.md`). This is enforced by type boundaries *and* by the host wrapping the store in a read-only proxy.
+The object handed to plugins is a `GraphQuery`, which exposes **no write methods**. The `GraphStore.applyDelta` write path is available only to the graph builder in `rie-core`, never through the plugin host (`07-Plugins/PluginArchitecture.md`). This is enforced by type boundaries *and* by the host wrapping the store in a read-only proxy.
 
 ## Evolution
 

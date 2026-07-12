@@ -13,7 +13,7 @@ import {
   GRAPH_SCHEMA_VERSION,
   type Node,
   type SymbolFact,
-} from "@rie/contracts";
+} from "rie-contracts";
 import type { ResolvedImport } from "./link.js";
 import type { PackageImport, PackageInfo } from "./packages.js";
 import type { SemanticLink } from "./semantics.js";

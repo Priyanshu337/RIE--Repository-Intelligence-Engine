@@ -5,7 +5,7 @@
  * These tests pin clean parses across that boundary and the chunk helper's
  * invariants (bounded chunks, exact reassembly, surrogate-pair safety).
  */
-import type { FileFacts } from "@rie/contracts";
+import type { FileFacts } from "rie-contracts";
 import { describe, expect, test } from "vitest";
 import { typescriptLanguage } from "../src/index.js";
 import { chunkedParseInput, PARSE_CHUNK_SIZE } from "../src/parse-input.js";

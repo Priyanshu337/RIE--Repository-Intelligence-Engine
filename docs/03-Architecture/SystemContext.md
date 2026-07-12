@@ -42,7 +42,7 @@ flowchart TB
 | **Developer** | Understand a repo; generate context/docs/diagrams. | Runs `rie` commands locally. |
 | **CI / automation** | Keep the graph fresh; gate on graph facts (e.g. dependency rules). | Invokes RIE non-interactively. |
 | **AI coding agent / LLM** | Receive high-quality, structure-aware context. | Consumes RIE's context bundle (via file, stdout, or the V1 MCP server — `rie serve --mcp`, `ADR-012`; HTTP is V5). Always-on instructions/rules installed by `rie install` steer it to the graph (`ADR-013`, `08-CLI/AssistantIntegrations.md`). |
-| **Plugin author** | Extend RIE with new outputs. | Builds against `@rie/contracts`, publishes to npm. |
+| **Plugin author** | Extend RIE with new outputs. | Builds against `rie-contracts`, publishes to npm. |
 
 ### External dependencies
 
@@ -61,10 +61,10 @@ flowchart TB
     dev([Developer]):::person
 
     subgraph rie[Repository Intelligence Engine]
-      cli["CLI application<br/>(@rie/cli)"]:::cont
-      core["Engine core<br/>(@rie/core)"]:::cont
-      host["Plugin host<br/>(@rie/plugin-host)"]:::cont
-      store["GraphStore<br/>(@rie/graph-store-sqlite)"]:::cont
+      cli["CLI application<br/>(rie-cli)"]:::cont
+      core["Engine core<br/>(rie-core)"]:::cont
+      host["Plugin host<br/>(rie-plugin-host)"]:::cont
+      store["GraphStore<br/>(rie-graph-store-sqlite)"]:::cont
       plugins["Plugins<br/>(@rie/plugin-*)"]:::cont
       cache[("Incremental cache<br/>.rie/cache")]:::store
       db[("Knowledge Graph<br/>.rie/graph.db")]:::store
@@ -93,11 +93,11 @@ flowchart TB
 
 ## Level 3 — Component view (engine core)
 
-*Inside `@rie/core`: the pipeline stages.* (Behavior per stage: `06-Pipeline/`.)
+*Inside `rie-core`: the pipeline stages.* (Behavior per stage: `06-Pipeline/`.)
 
 ```mermaid
 flowchart LR
-    subgraph core["@rie/core"]
+    subgraph core["rie-core"]
       orch[Run orchestrator]
       disc[Discovery]
       clas[Classification]

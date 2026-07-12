@@ -6,7 +6,7 @@ RIE has three API surfaces, introduced across the roadmap. This document sets st
 
 | Surface | Audience | When | Shape |
 |---|---|---|---|
-| **Library / programmatic API** | embedders, `apps/*` | V1 | typed TS (`@rie/contracts` + `@rie/core`) |
+| **Library / programmatic API** | embedders, `apps/*` | V1 | typed TS (`rie-contracts` + `rie-core`) |
 | **Plugin API** | plugin authors | V1 | hooks + read-only `GraphQuery` (`07-Plugins/PluginArchitecture.md`) |
 | **HTTP API (REST + optional GraphQL)** | web UI, agents, CI, integrations | V5 | networked, mirrors `GraphQuery` (`HostedPlatform.md`) |
 
@@ -14,7 +14,7 @@ All three expose the *same conceptual operations* (query the graph, run plugins,
 
 ## Cross-cutting API standards
 
-1. **Contract-first & typed.** Shapes defined in `@rie/contracts` (zod/JSON-Schema) → reused for validation and types across library and HTTP.
+1. **Contract-first & typed.** Shapes defined in `rie-contracts` (zod/JSON-Schema) → reused for validation and types across library and HTTP.
 2. **Versioned.** Every surface follows the version streams in `12-Engineering-Standards/VersioningStrategy.md` (API `apiVersion`, output schemas per `ADR-011`). HTTP is versioned via path (`/v1/...`).
 3. **Read-only where it should be.** Graph access is read-only for consumers (plugins, query endpoints); only the engine writes (P1/P6).
 4. **Bounded.** Every query is depth/budget-limited (`05-KnowledgeGraph/QueryModel.md`) — including remote queries, to protect the service.
@@ -24,7 +24,7 @@ All three expose the *same conceptual operations* (query the graph, run plugins,
 ## Library / programmatic API (V1)
 
 ```ts
-import { createEngine } from "@rie/core";
+import { createEngine } from "rie-core";
 const engine = createEngine({ store, languages, plugins, config });
 const report = await engine.scan(repoRoot);
 const q = engine.query();                 // read-only GraphQuery

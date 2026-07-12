@@ -19,7 +19,7 @@ import type {
   SymbolFact,
   SymbolKind,
   SymbolVisibility,
-} from "@rie/contracts";
+} from "rie-contracts";
 import Parser from "tree-sitter";
 import JS from "tree-sitter-javascript";
 import TS from "tree-sitter-typescript";
