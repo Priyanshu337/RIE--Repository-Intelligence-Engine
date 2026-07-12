@@ -18,7 +18,7 @@ mkdir -p "$work_dir/tarballs"
 for pkg in contracts core graph-store-sqlite lang-typescript lang-python plugin-host plugin-ai-context plugin-report; do
   pnpm --dir "$root_dir" --filter "@rie/$pkg" pack --pack-destination "$work_dir/tarballs" >/dev/null
 done
-pnpm --dir "$root_dir" --filter "@rie/cli" pack --pack-destination "$work_dir/tarballs" >/dev/null
+pnpm --dir "$root_dir" --filter "rie-cli" pack --pack-destination "$work_dir/tarballs" >/dev/null
 
 contracts_tgz="$(ls "$work_dir"/tarballs/rie-contracts-*.tgz)"
 core_tgz="$(ls "$work_dir"/tarballs/rie-core-*.tgz)"
@@ -46,7 +46,7 @@ cat > "$project_dir/package.json" <<EOF
     "@rie/plugin-host": "file:$host_tgz",
     "@rie/plugin-ai-context": "file:$aictx_tgz",
     "@rie/plugin-report": "file:$report_tgz",
-    "@rie/cli": "file:$cli_tgz"
+    "rie-cli": "file:$cli_tgz"
   }
 }
 EOF

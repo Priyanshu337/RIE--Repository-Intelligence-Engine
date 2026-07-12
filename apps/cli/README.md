@@ -1,4 +1,4 @@
-# @rie/cli
+# rie-cli
 
 The `rie` command — the composition root (docs/12-Engineering-Standards/ProjectStructure.md).
 This is the only package allowed to import concrete implementations; `@rie/core` itself
