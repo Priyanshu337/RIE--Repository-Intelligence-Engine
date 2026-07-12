@@ -28,8 +28,8 @@ interface FileSet { root: string; entries: FileEntry[]; } // entries sorted by p
 
 Applied in order; later rules override earlier:
 
-1. **Built-in defaults** — always-skip noise: `.git/`, `node_modules/`, `dist/`, `build/`, `.rie/`, common lockfiles-as-binary, etc. (Lockfiles are *classified* later for dependency data, but not walked as source.)
-2. **`.gitignore` / `.ignore`** — honored by default (RIE analyzes what's tracked, matching developer intent). Toggle via config.
+1. **Built-in defaults** — always-skip noise, matched as bare directory names at any depth: `node_modules`, `.git`, `.rie`, `.turbo`, `dist`, `coverage`, plus framework build output (`.next`, `.nuxt`, `.svelte-kit`, `.output`, `.vercel`) and Python caches/virtualenvs (`__pycache__`, `.venv`, `venv`, `.pytest_cache`, `.mypy_cache`); the file `.DS_Store` is always skipped. `out` and `build` are deliberately **not** defaults — they are common real-source dir names and defaults cannot be un-ignored; exclude them per-repo via config or `.rieignore`.
+2. **`.gitignore` / `.ignore`** — **planned, not yet implemented** (Phase 2 polish; `discovery.ts` header is the code-side pointer). Until it lands, use config `discovery.exclude` or `.rieignore`.
 3. **Config `include`/`exclude` globs** — explicit user control (`08-CLI/Configuration.md`).
 4. **`.rieignore`** — RIE-specific overrides, highest precedence.
 
@@ -37,7 +37,7 @@ Applied in order; later rules override earlier:
 flowchart TB
     walk[Walk tree] --> d{built-in default skip?}
     d -->|yes| skip[exclude]
-    d -->|no| g{gitignore match?}
+    d -->|no| g{gitignore match? — planned, not yet implemented}
     g -->|yes, not re-included| skip
     g -->|no| c{config include/exclude}
     c -->|excluded| skip
@@ -46,23 +46,29 @@ flowchart TB
     rieignore -->|keep| keep[include in FileSet]
 ```
 
-## `.rieignore` (v1)
+## `.rieignore` (v1.1)
 
-A root-level, repo-relative ignore file, one pattern per line; blank lines and `#` comments are skipped. `loadRieignore(root)` (`@rie/core`) reads and parses it; `runScan` calls it and merges the resulting patterns into `discovery.exclude` before discovery runs — so every scan path (`rie scan`, `rie hook`, `openFreshStore`, the MCP watcher) honors it with no caller-specific handling. Because `exclude` is analysis-affecting and already part of the facts-cache key, editing `.rieignore` invalidates the cache correctly for free, and an incremental rescan drops newly-ignored files from the graph via the normal delta.
+One pattern per line; blank lines and `#` comments are skipped. **Anchoring follows gitignore's slash rule** (ADR-014): a line containing `/` anywhere except the final character is *anchored to its declaring file's directory* (a leading `/` anchors and is stripped); a slash-less line matches at **any depth** below it.
 
-Exactly three line forms are supported, normalized to the same `matchesExclude` pattern shapes discovery already uses:
+**Ancestor loading:** `loadRieignore(root)` (`@rie/core`) consults `<dir>/.rieignore` for every directory from the scan root **up to and including the nearest ancestor containing a `.git` entry** (dir or file — worktrees count), depth-capped at 32. Without a `.git` boundary, only the scan root's own file is read (no surprise `$HOME`-level ignores). Ancestor patterns are rebased onto the scan root: anchored patterns inside it are re-rooted, ones outside it are dropped, and a subtree pattern that would cover the *entire* scan root is dropped with an `RIE1006` info. `runScan` merges the translated union into `discovery.exclude` before discovery runs — so every scan path (`rie scan`, `rie hook`, `openFreshStore`, the MCP watcher) honors it with no caller-specific handling. Because `exclude` is analysis-affecting and part of the facts-cache key, editing **any consulted** `.rieignore` invalidates the cache correctly for free.
 
-| Line | Normalized to | Meaning |
-|---|---|---|
-| `vendor/` or `vendor/**` | `vendor/**` | Exclude a subtree. |
-| `*.gen.ts` or `**/*.gen.ts` | `**/*.gen.ts` | Exclude by extension/suffix. |
-| `src/legacy/big.ts` | exact path | Exclude one file. |
+| Line | Anchoring | Normalized to | Meaning |
+|---|---|---|---|
+| `vendor` or `vendor/` | any depth | `**/vendor/**` | Exclude the name wherever it appears. |
+| `**/vendor/**` or `**/vendor/` | any depth (explicit) | `**/vendor/**` | Same, spelled out. |
+| `*.gen.ts` or `**/*.gen.ts` | any depth | `**/*.gen.ts` | Exclude by extension/suffix. |
+| `/dist/` or `a/b/` or `a/b/**` | anchored | `dist/**`, `a/b/**` | Exclude a subtree under the declaring dir. |
+| `/README.md` or `src/legacy/big.ts` | anchored | exact path | Exclude one file. |
 
-A line that doesn't fit one of these forms — negation (`!foo`), mid-path wildcards, or other glob subtleties — is unsupported in v1. It produces a `warning` diagnostic (`RIE1003`) naming the offending line and is skipped; the scan proceeds with the remaining patterns. Full gitignore semantics (negation, mid-path wildcards, anchoring) are deferred past v1 — this section is the canonical note; see also the pointer in `discovery.ts`.
+Unsupported lines — negation (`!foo`), mid-path wildcards (`src/*.ts`), multi-segment any-depth (`**/a/b/**`) — produce a `warning` diagnostic (`RIE1003`) naming the declaring file and line (`../../.rieignore:3: …`) and are skipped; the scan proceeds with the remaining patterns.
 
-`.rieignore` patterns are **additive** with the built-in excludes (`node_modules`, `.git`, `.rie`, `.turbo`, `dist`, `coverage`, `.DS_Store`) and config `discovery.exclude` — the three sets are unioned. Nothing in `.rieignore` can un-ignore a path excluded elsewhere.
+**Feedback:** a consulted file whose parsed patterns excluded zero files this scan gets one `RIE1005` info naming it (`.rieignore: 2 pattern(s) excluded no files in this scan`) — unless a pattern names a directory that the built-in defaults already exclude (e.g. `.next/`), which counts as satisfied. Nested `.rieignore` files *below* the scan root are still not consulted (future work).
 
-The MCP watcher (`rie serve --mcp`, `10-ArchitectureDecisionRecords/ADR-012-Distribution-and-MCP.md`) reuses this same helper to build its event filter, and never filters out events on `.rieignore` itself — an edit to the file takes effect on the watcher's next debounced rescan, same as any other change.
+`.rieignore` patterns are **additive** with the built-in excludes (`node_modules`, `.git`, `.rie`, `.turbo`, `dist`, `coverage`, `.next`, `.nuxt`, `.svelte-kit`, `.output`, `.vercel`, `__pycache__`, `.venv`, `venv`, `.pytest_cache`, `.mypy_cache`, and the file `.DS_Store`) and config `discovery.exclude` — the three sets are unioned. Nothing in `.rieignore` can un-ignore a path excluded elsewhere.
+
+The MCP watcher (`rie serve --mcp`, `10-ArchitectureDecisionRecords/ADR-012-Distribution-and-MCP.md`) reuses this same helper to build its event filter, and never filters out events on `.rieignore` itself — an edit to the file takes effect on the watcher's next debounced rescan, same as any other change. Consulted **ancestor** `.rieignore` files sit outside the recursively-watched scan root, so `serve` additionally places a non-recursive watch on each ancestor directory (fail-open; the dir set is computed at startup and rewires on restart).
+
+Config `discovery.exclude` patterns remain **scan-root-anchored literals** in the four `matchesExclude` forms — the gitignore slash-rule reinterpretation applies to `.rieignore` lines only. The `**/name/**` any-depth segment form is available to config excludes too (`08-CLI/Configuration.md`).
 
 ## Determinism requirements
 

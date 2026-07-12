@@ -45,7 +45,7 @@ function candidatesFor(base: string, extensions: string[]): string[] {
 export function linkImports(
   factsByPath: ReadonlyMap<string, FileFacts>,
   languages: LanguageDescriptor[],
-  aliases?: PathAliases,
+  aliasesFor?: (importerPath: string) => PathAliases | undefined,
 ): LinkResult {
   const extensions = languages.flatMap((l) => l.extensions);
   const resolved: ResolvedImport[] = [];
@@ -57,6 +57,8 @@ export function linkImports(
   for (const importerPath of importerPaths) {
     const facts = factsByPath.get(importerPath);
     if (!facts) continue;
+    // the importer's governing table (nearest-ancestor tsconfig), fetched once
+    const aliases = aliasesFor?.(importerPath);
     // re-exports are module dependencies too: they resolve like imports and
     // feed both the export-table chase and incremental dependents tracking
     const dependencySites = [

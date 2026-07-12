@@ -34,6 +34,10 @@ interface ParseTree {
 }
 ```
 
+## Large files (chunked input)
+
+node tree-sitter 0.21's native read buffer holds 32,768 UTF-16 units and truncates each read at 32,767; parsing a whole string beyond that throws `Invalid argument` or silently truncates the tree (dogfooding 2026-07-11, Issue 1 — the two shapes surfaced as RIE1302 and spurious RIE1301 respectively). The adapters therefore never pass the source string directly: each feeds `parser.parse()` a chunked `Parser.Input` callback (`parse-input.ts` in `lang-typescript` and `lang-python`, `PARSE_CHUNK_SIZE = 16_384` units, surrogate-pair-safe at chunk edges) uniformly for all file sizes. The helper is deliberately duplicated per adapter — contracts stays dependency-free and core is not an adapter dependency (`03-Architecture/ModuleBoundaries.md`).
+
 ## Runtime strategy: native vs WASM
 
 Per `ADR-006`, RIE uses **two Tree-sitter runtimes behind one interface**, chosen by host:

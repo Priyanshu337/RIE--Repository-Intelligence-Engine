@@ -20,6 +20,12 @@ export interface RunReport {
     skipped: number;
     /** for incremental runs */
     changed?: number;
+    /**
+     * repo-relative POSIX paths analyzed this run (freshly parsed or
+     * attempted-and-crashed), sorted; present on incremental runs only.
+     * Lets presenters separate fresh diagnostics from cache replays.
+     */
+    reanalyzed?: string[];
   };
   /** per-stage timings */
   timingsMs: Record<string, number>;

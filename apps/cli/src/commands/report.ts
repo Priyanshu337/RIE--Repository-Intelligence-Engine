@@ -7,24 +7,24 @@ import { EXIT_CODES } from "@rie/contracts";
 import { runPlugins } from "@rie/plugin-host";
 import { reportPlugin } from "@rie/plugin-report";
 import { parseTargetArgs, takeOption } from "./common.js";
+import { printDiagnostics } from "./diagnostics.js";
 import { openFreshStore } from "./fresh.js";
 
 export async function runReportCommand(args: string[]): Promise<number> {
   const rest = [...args];
   const outFile = takeOption(rest, "-o", "--out");
   const noScan = rest.includes("--no-scan");
+  const debug = rest.includes("--debug");
   const { targetPath, asJson } = parseTargetArgs(rest.filter((a) => a !== "--no-scan"));
 
-  const fresh = await openFreshStore(targetPath, { noScan });
+  const fresh = await openFreshStore(targetPath, { noScan, debug });
   try {
     const result = await runPlugins({
       store: fresh.store,
       cwd: targetPath,
       plugins: [reportPlugin],
     });
-    for (const diagnostic of result.diagnostics) {
-      process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
-    }
+    printDiagnostics(result.diagnostics, { debug });
     const output = result.outputs[0];
     if (!result.results.report?.ok || output === undefined) {
       return EXIT_CODES.runtimeFailure;

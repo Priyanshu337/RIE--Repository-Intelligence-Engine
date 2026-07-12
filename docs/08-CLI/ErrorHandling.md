@@ -33,7 +33,7 @@ Example (human mode):
    → https://rie.dev/diagnostics/RIE1302
 ```
 
-Diagnostics are aggregated in the RunReport and summarized at the end ("3 warnings, 0 errors"); full list via `--verbose` or the JSON report.
+Diagnostics are aggregated in the RunReport; human-mode stderr output is **grouped per code** — up to 3 example lines, then `… and N more — rerun with --debug for the full list`. On incremental scans, diagnostics attributable to files that were *not* re-analyzed this run collapse into one summary line (`N diagnostic(s) from unchanged files suppressed (…) — rerun with --debug for the full list`, driven by `RunReport.files.reanalyzed`); diagnostics without a `file` are never suppressed. `--debug` prints every line verbatim. **Invariant:** presentation never filters `RunReport.diagnostics` — `--json` output and `--fail-on` gating see the complete set, identical between cold and warm scans of the same state.
 
 ## Diagnostic code ranges
 

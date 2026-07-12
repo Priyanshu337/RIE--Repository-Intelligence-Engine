@@ -130,3 +130,8 @@ Gap ledger after the batch: G1 partial (`plugins list|run` shipped;
 absent), G3 closed, G4 closed, G5 unchanged (`DEPENDS_ON`/`TYPED_AS`/
 `OVERRIDES` still unemitted), G6 partial (counts now maintained;
 engine_version/built_with still absent), G7 unchanged.
+
+2026-07-12 addendum: G7 partially closed — per-command `--debug` (verbatim
+diagnostic listing) shipped with the dogfooding Issue-6 fix (grouped
+diagnostics, `docs/08-CLI/ErrorHandling.md`); `-q/-v/--config/--no-color`
+and `rie init` remain open.

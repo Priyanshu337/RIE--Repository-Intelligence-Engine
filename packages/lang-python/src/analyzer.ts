@@ -20,6 +20,7 @@ import type {
 } from "@rie/contracts";
 import Parser from "tree-sitter";
 import Python from "tree-sitter-python";
+import { chunkedParseInput } from "./parse-input.js";
 
 type SyntaxNode = Parser.SyntaxNode;
 
@@ -243,7 +244,8 @@ class PythonAnalyzer implements LanguageAnalyzer {
   }
 
   extractFacts(text: string, path: string): FileFacts {
-    const tree = this.#parser.parse(text);
+    // chunked input, not the bare string — see parse-input.ts (>32KB sources)
+    const tree = this.#parser.parse(chunkedParseInput(text));
     const root = tree.rootNode;
     const ctx: Collector = { source: text, symbols: [], imports: [], calls: [], heritage: [] };
 

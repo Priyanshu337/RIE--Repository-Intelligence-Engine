@@ -10,6 +10,7 @@ import { runPlugins } from "@rie/plugin-host";
 import { FIRST_PARTY_PLUGINS, loadExtensions } from "../plugins-loader.js";
 import { parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";
+import { formatDiagnostic } from "./diagnostics.js";
 import { openFreshStore } from "./fresh.js";
 
 export async function runPluginsCommand(args: string[]): Promise<number> {
@@ -25,7 +26,7 @@ export async function runPluginsCommand(args: string[]): Promise<number> {
   const { config, diagnostics: configDiagnostics } = await loadConfig(targetPath);
   const extensions = await loadExtensions(targetPath, config.extensions ?? []);
   for (const diagnostic of [...configDiagnostics, ...extensions.diagnostics]) {
-    process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
+    process.stderr.write(`${formatDiagnostic(diagnostic)}\n`);
   }
   const all = [...FIRST_PARTY_PLUGINS, ...extensions.plugins];
 
@@ -65,9 +66,7 @@ export async function runPluginsCommand(args: string[]): Promise<number> {
           config: (config.plugins ?? {}) as Record<string, Record<string, unknown>>,
         });
         for (const diagnostic of result.diagnostics) {
-          process.stderr.write(
-            `${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`,
-          );
+          process.stderr.write(`${formatDiagnostic(diagnostic)}\n`);
         }
         const output = result.outputs[0];
         if (!result.results[plugin.name]?.ok) return EXIT_CODES.runtimeFailure;

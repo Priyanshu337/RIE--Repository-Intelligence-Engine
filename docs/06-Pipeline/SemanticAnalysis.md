@@ -72,7 +72,9 @@ flowchart TB
 
 ### Import resolution detail
 
-Import specifier → target uses, in order: relative path resolution → workspace package resolution → `tsconfig`/config path aliases → external package (from manifests/lockfile) → unresolved. This mirrors how the language's own resolver behaves, statically. Language adapters can supply resolver hints; the core provides the general algorithm.
+Import specifier → target uses, in order: relative path resolution → `tsconfig` path aliases → workspace package resolution → external package (from manifests) → unresolved. This mirrors how the language's own resolver behaves, statically. Language adapters can supply resolver hints; the core provides the general algorithm.
+
+Alias tables are resolved **per importing file**: the nearest-ancestor `tsconfig.json` governs everything below its directory wholesale (TS project semantics — a governing config with no aliases means *no* aliases; there is no fallthrough to a higher config except through `extends`). `extends` chains are followed (string or array, relative targets only, cycle-safe, depth-capped 16; targets may live outside the scan root and are read tolerantly). Merge is per-field — a child's `paths` replaces the parent's wholesale, `baseUrl` is a scalar override — and a config's `paths` resolve against the chain's effective `baseUrl` (resolved relative to the config that declared it) or, absent one, the directory of the config declaring `paths` (TS 4.1+ behavior). Deliberate simplifications: no bare-package/absolute/directory `extends`, no project references. The resolved index's hash joins the facts-cache versionKey (`13-Operations/Caching.md`), so alias-only edits — including out-of-root `extends` targets — correctly invalidate incremental scans.
 
 ## Depth of semantics (scope for V1)
 

@@ -43,6 +43,7 @@ Runs the pipeline and persists the graph to `.rie/graph.db`. Incremental by defa
 | `--concurrency <n>` | Worker threads (default: CPU-based). |
 | `--json` | Emit the RunReport as JSON. |
 | `--stats` | Print graph statistics after scan. |
+| `--debug` | Print every diagnostic verbatim — disables grouping and unchanged-file suppression (`ErrorHandling.md`). |
 
 ### `rie context [--for <query>]`
 Runs the `ai-context` plugin (`07-Plugins/AIContextPlugin.md`). Ensures the graph is current first (scans if stale).
@@ -56,6 +57,7 @@ Runs the `ai-context` plugin (`07-Plugins/AIContextPlugin.md`). Ensures the grap
 | `--format markdown\|xml\|json` | Bundle format. |
 | `--llm` | Also answer via configured model (opt-in `network`). |
 | `-o, --out <file>` | Write bundle to file (default stdout). |
+| `--debug` | Verbatim diagnostics for the freshness scan and plugin run. |
 
 ### `rie query <expr>`
 Runs a bounded graph query and prints nodes/edges. Powers scripting and exploration.
@@ -89,6 +91,7 @@ Watching is **on by default**: alongside the initial freshness scan, `serve` sta
 | `--no-watch` | Disable the watcher; graph freshness relies on the initial scan only. |
 | `--debounce <ms>` | Quiet window after the last file event before rescanning (default `300`). |
 | `--no-scan` | Skip the initial freshness scan; implies `--no-watch`. |
+| `--debug` | Verbatim diagnostics on the startup scan and watch rescans. |
 
 ### `rie install [--platform <id>...]` *(ADR-012 / ADR-013)*
 Installs RIE's integration into AI coding assistants from the declarative platform registry, so `/rie` works in-assistant (where the platform has skills/commands) and the assistant prefers `rie query`/`rie context` over grepping files. Normative platform spec — descriptors, target paths, ownership modes, write safety: `AssistantIntegrations.md`.

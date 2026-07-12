@@ -6,6 +6,7 @@
  * live refresh too).
  */
 import { EXIT_CODES } from "@rie/contracts";
+import { rieignoreSearchDirs } from "@rie/core";
 import { serveMcp } from "../mcp/server.js";
 import { startWatcher } from "../mcp/watcher.js";
 import { parseTargetArgs, takeOption } from "./common.js";
@@ -21,6 +22,7 @@ export async function runServeCommand(args: string[], engineVersion: string): Pr
   }
   const noScan = argv.includes("--no-scan");
   const noWatch = argv.includes("--no-watch");
+  const debug = argv.includes("--debug");
   const debounceRaw = takeOption(argv, "--debounce");
   const debounceMs = debounceRaw === undefined ? DEFAULT_DEBOUNCE_MS : Number(debounceRaw);
   if (!Number.isFinite(debounceMs) || debounceMs < 0) {
@@ -31,7 +33,7 @@ export async function runServeCommand(args: string[], engineVersion: string): Pr
     argv.filter((a) => a !== "--mcp" && a !== "--no-scan" && a !== "--no-watch"),
   );
 
-  const fresh = await openFreshStore(targetPath, { noScan });
+  const fresh = await openFreshStore(targetPath, { noScan, debug });
   const watcher =
     noScan || noWatch
       ? undefined
@@ -40,6 +42,8 @@ export async function runServeCommand(args: string[], engineVersion: string): Pr
           debounceMs,
           getExclude: () => fresh.exclude(),
           rescan: () => fresh.rescan(),
+          // index 0 is the root itself — already covered by the recursive watch
+          ancestorRieignoreDirs: (await rieignoreSearchDirs(targetPath)).slice(1),
         });
 
   const shutdown = (): void => {

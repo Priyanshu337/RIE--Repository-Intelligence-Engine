@@ -11,6 +11,7 @@ import { SqliteGraphStore } from "@rie/graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath } from "./common.js";
 import { loadConfig } from "./config-file.js";
+import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
 
 export interface FreshStore {
   store: SqliteGraphStore;
@@ -23,7 +24,7 @@ export interface FreshStore {
 
 export async function openFreshStore(
   targetPath: string,
-  opts?: { noScan?: boolean },
+  opts?: { noScan?: boolean; debug?: boolean },
 ): Promise<FreshStore> {
   await access(targetPath); // never create .rie under a nonexistent target
   const store = new SqliteGraphStore();
@@ -48,17 +49,19 @@ export async function openFreshStore(
       store,
       cacheDir: join(targetPath, ".rie", "cache"),
     });
-    for (const diagnostic of report.diagnostics) {
-      if (errorsOnly && diagnostic.severity !== "error") continue;
-      process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
-    }
+    printDiagnostics(report.diagnostics, {
+      errorsOnly,
+      debug: opts?.debug ?? false,
+      incremental: report.incremental,
+      ...(report.files.reanalyzed !== undefined ? { reanalyzed: report.files.reanalyzed } : {}),
+    });
   };
 
   if (opts?.noScan !== true) {
     // graph-consuming commands warn on config errors and continue with defaults
     const loaded = await loadConfig(targetPath);
     for (const diagnostic of loaded.diagnostics) {
-      process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
+      process.stderr.write(`${formatDiagnostic(diagnostic)}\n`);
     }
     enable = loaded.config.languages?.enable;
     configExclude = loaded.config.discovery?.exclude;

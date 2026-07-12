@@ -23,6 +23,7 @@ import type {
 import Parser from "tree-sitter";
 import JS from "tree-sitter-javascript";
 import TS from "tree-sitter-typescript";
+import { chunkedParseInput } from "./parse-input.js";
 
 type SyntaxNode = Parser.SyntaxNode;
 
@@ -541,7 +542,8 @@ class TsAnalyzer implements LanguageAnalyzer {
   extractFacts(text: string, path: string): FileFacts {
     // biome-ignore lint/suspicious/noExplicitAny: tree-sitter grammar objects are untyped native bindings
     this.#parser.setLanguage(this.#grammarFor(path) as any);
-    const tree = this.#parser.parse(text);
+    // chunked input, not the bare string — see parse-input.ts (>32KB sources)
+    const tree = this.#parser.parse(chunkedParseInput(text));
     const root = tree.rootNode;
 
     const ctx: Collector = {

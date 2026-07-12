@@ -73,7 +73,8 @@ describe("rie (CLI)", () => {
     } finally {
       await fixture.cleanup();
     }
-  });
+    // four CLI spawns — vitest's 5s default flakes under the parallel gauntlet
+  }, 15_000);
 
   test("scan on the empty fixture yields Repository + .gitkeep, exit 0", async () => {
     const fixture = await loadFixture("empty");

@@ -187,4 +187,43 @@ describe("startWatcher (real fs events)", () => {
       await rm(root, { recursive: true, force: true });
     }
   }, 15_000);
+
+  test("ancestor .rieignore edits trigger a rescan; unrelated ancestor files do not", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "rie-watch-anc-"));
+    const scanRoot = join(repo, "apps", "web");
+    await mkdir(scanRoot, { recursive: true });
+    await writeFile(join(repo, ".rieignore"), "vendor/\n", "utf8");
+    let rescans = 0;
+    const watcher = startWatcher({
+      root: scanRoot,
+      debounceMs: 50,
+      getExclude: () => [],
+      rescan: async () => {
+        rescans++;
+      },
+      ancestorRieignoreDirs: [join(repo, "apps"), repo],
+    });
+    expect(watcher).toBeDefined();
+    try {
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 200));
+      const baseline = rescans;
+
+      // an unrelated ancestor file: no NEW rescan
+      await writeFile(join(repo, "README.md"), "hi\n", "utf8");
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 300));
+      expect(rescans).toBe(baseline);
+
+      // editing the existing ancestor .rieignore: rescan
+      await writeFile(join(repo, ".rieignore"), "vendor/\ngenerated/\n", "utf8");
+      await waitFor(() => rescans >= baseline + 1);
+
+      // creating a NEW .rieignore in a watched ancestor dir: rescan
+      const afterEdit = rescans;
+      await writeFile(join(repo, "apps", ".rieignore"), "tmp/\n", "utf8");
+      await waitFor(() => rescans >= afterEdit + 1);
+    } finally {
+      await watcher?.close();
+      await rm(repo, { recursive: true, force: true });
+    }
+  }, 15_000);
 });

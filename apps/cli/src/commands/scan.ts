@@ -13,6 +13,7 @@ import { SqliteGraphStore } from "@rie/graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";
+import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
 
 const SCAN_HELP = `Usage: rie scan [path] [options]
 
@@ -24,6 +25,7 @@ Options:
   --no-cache       Don't read or write the cache
   --json           Print the RunReport as JSON
   --stats          Print graph stats after scanning
+  --debug          Print every diagnostic verbatim (no grouping/suppression)
   --fail-on <sev>  Exit 3 when diagnostics at/above <sev> exist (warning|error)
   -C, --cwd <dir>  Run in <dir>
   --help           Print this help
@@ -40,12 +42,13 @@ export async function runScanCommand(args: string[]): Promise<number> {
   const failOn = takeOption(rest, "--fail-on");
   const force = rest.includes("--force");
   const noCache = rest.includes("--no-cache");
+  const debug = rest.includes("--debug");
   const { targetPath, asJson } = parseTargetArgs(rest);
 
   // config file: validated, fail-fast (RIE2xxx → usage error)
   const loaded = await loadConfig(targetPath);
   for (const diagnostic of loaded.diagnostics) {
-    process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
+    process.stderr.write(`${formatDiagnostic(diagnostic)}\n`);
   }
   if (loaded.diagnostics.some((d) => d.severity === "error")) return EXIT_CODES.usageError;
   const enable = loaded.config.languages?.enable;
@@ -85,11 +88,11 @@ export async function runScanCommand(args: string[]): Promise<number> {
         process.stdout.write(`  hash: ${report.graph.hash}\n`);
         process.stdout.write(`  graph: ${graphDbPath(targetPath)}\n`);
       }
-      for (const diagnostic of report.diagnostics) {
-        process.stderr.write(
-          `${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`,
-        );
-      }
+      printDiagnostics(report.diagnostics, {
+        debug,
+        incremental: report.incremental,
+        ...(report.files.reanalyzed !== undefined ? { reanalyzed: report.files.reanalyzed } : {}),
+      });
     }
 
     if (!report.ok) return EXIT_CODES.runtimeFailure;

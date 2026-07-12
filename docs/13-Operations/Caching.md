@@ -24,8 +24,8 @@ key = H( artifactKind, fileContentHash, analysisConfigSubset, stageVersion, gram
 ```
 
 - **Content, not timestamps** — determinism (P3); a touched-but-unchanged file is a cache hit.
-- **Config subset** — only *analysis-affecting* config participates (e.g. `languages.enable`), so cosmetic config (log level) never invalidates (`12-Engineering-Standards/ConfigurationManagement.md`).
-- **Stage/grammar version** — bumping analysis logic or a grammar correctly invalidates stale entries.
+- **Config subset** — only *analysis-affecting* config participates (e.g. `languages.enable`), so cosmetic config (log level) never invalidates (`12-Engineering-Standards/ConfigurationManagement.md`). The run-level versionKey concretely includes: engine version, graph schema version, facts stage version, enabled `language@grammarVersion` pairs, the sorted effective exclude set (config ∪ `.rieignore`), and a hash of the resolved per-directory tsconfig alias index — hashing the *resolved* tables means even an edit to an out-of-scan-root `extends` target invalidates correctly.
+- **Stage/grammar version** — bumping analysis logic or a grammar correctly invalidates stale entries. History: `FACTS_STAGE_VERSION` `"3"` (2026-07) — chunked parse input for >32KB files; 32–65K sources could previously cache silently-truncated `"partial"` facts under an unchanged content hash, so all cached facts re-parse once after the upgrade.
 
 This is the same idea as Turborepo/Bazel task caching, applied per file-stage.
 

@@ -22,6 +22,7 @@ module.exports = {
       "core",
       "graph-store-sqlite",
       "lang-typescript",
+      "lang-python",
       "plugin-host",
       "plugin-ai-context",
       "plugin-report",
@@ -37,6 +38,7 @@ module.exports = {
     ...[
       "graph-store-sqlite",
       "lang-typescript",
+      "lang-python",
       "plugin-host",
       "plugin-ai-context",
       "plugin-report",

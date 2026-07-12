@@ -74,6 +74,15 @@ export interface WatcherOptions {
   /** current merged excludes (config ∪ .rieignore) — a callback so a rescan can refresh them */
   getExclude: () => readonly string[];
   rescan: () => Promise<void>;
+  /**
+   * ancestor dirs whose .rieignore files govern this scan root (v1.1 walk,
+   * `rieignoreSearchDirs(root).slice(1)`). They sit OUTSIDE the recursive
+   * root watch, so each gets a non-recursive dir watch — dir-level survives
+   * editors' atomic rename-replace and catches file creation/deletion. The
+   * set is computed once at startup; a .git boundary appearing mid-serve
+   * rewires on restart.
+   */
+  ancestorRieignoreDirs?: readonly string[];
 }
 
 export interface RepoWatcher {
@@ -127,8 +136,27 @@ export function startWatcher(opts: WatcherOptions): RepoWatcher | undefined {
     );
   });
 
+  const ancestorWatchers: Array<ReturnType<typeof watch>> = [];
+  for (const dir of opts.ancestorRieignoreDirs ?? []) {
+    try {
+      const ancestorWatcher = watch(dir);
+      ancestorWatcher.on("change", (_eventType, filename) => {
+        if (filename === null || filename === undefined || filename.toString() === ".rieignore") {
+          scheduler.notify();
+        }
+      });
+      ancestorWatcher.on("error", () => {
+        // fail-open — ancestor coverage degrades, the root watch keeps working
+      });
+      ancestorWatchers.push(ancestorWatcher);
+    } catch {
+      // fail-open — an unwatchable ancestor never blocks serving
+    }
+  }
+
   return {
     async close(): Promise<void> {
+      for (const ancestorWatcher of ancestorWatchers) ancestorWatcher.close();
       watcher.close();
       await scheduler.close();
     },

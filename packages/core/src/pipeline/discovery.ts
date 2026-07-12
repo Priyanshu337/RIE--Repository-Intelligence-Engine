@@ -21,8 +21,14 @@ export interface DiscoveredFile {
 export interface DiscoveryResult {
   files: DiscoveredFile[];
   diagnostics: Diagnostic[];
+  /** exclusions per matched pattern this walk — feeds matched-nothing feedback */
+  excludedByPattern: ReadonlyMap<string, number>;
 }
 
+// Shared verbatim by the walk (directory pruning) and isExcludedPath (watcher
+// filter) — adding a name here updates both by construction. `out`/`build` are
+// deliberately absent: they overlap with real source dirs and, with .rieignore
+// being additive-only, a false default exclusion has no user escape hatch.
 export const EXCLUDED_DIRS: ReadonlySet<string> = new Set([
   "node_modules",
   ".git",
@@ -30,27 +36,55 @@ export const EXCLUDED_DIRS: ReadonlySet<string> = new Set([
   ".turbo",
   "dist",
   "coverage",
+  // framework build output (dogfooding 2026-07-11, Issue 2)
+  ".next",
+  ".nuxt",
+  ".svelte-kit",
+  ".output",
+  ".vercel",
+  // Python caches / virtualenvs
+  "__pycache__",
+  ".venv",
+  "venv",
+  ".pytest_cache",
+  ".mypy_cache",
 ]);
 
 export const EXCLUDED_FILES: ReadonlySet<string> = new Set([".DS_Store"]);
 
 const HASH_CONCURRENCY = 8;
 
-// Minimal exclude matcher — three pattern forms: directory-prefix globs
-// ("vendor" + slash + double-star), extension globs (double-star + "/*.ext"),
-// and exact repo-relative paths. Full glob semantics are a V1-hardening item.
-export function matchesExclude(path: string, patterns: readonly string[]): boolean {
+// Minimal exclude matcher — four pattern forms: any-depth segment globs
+// ("**/name/**", matching the bare name and any path containing it as a
+// segment), directory-prefix globs ("vendor/**"), extension globs
+// ("**/*.ext"), and exact repo-relative paths. Full glob semantics are a
+// V1-hardening item. Returns the first matching pattern so callers can
+// attribute exclusions (RIE1005 matched-nothing feedback).
+export function matchExcludePattern(path: string, patterns: readonly string[]): string | undefined {
   for (const pattern of patterns) {
+    // checked before the generic "/**" suffix branch, which would otherwise
+    // mis-read "**/name" as a literal prefix and never match
+    if (pattern.startsWith("**/") && pattern.endsWith("/**")) {
+      const name = pattern.slice(3, -3);
+      if (name !== "" && !name.includes("*") && !name.includes("/")) {
+        if (path.split("/").includes(name)) return pattern;
+      }
+      continue;
+    }
     if (pattern.endsWith("/**")) {
       const prefix = pattern.slice(0, -3);
-      if (path === prefix || path.startsWith(`${prefix}/`)) return true;
+      if (path === prefix || path.startsWith(`${prefix}/`)) return pattern;
     } else if (pattern.startsWith("**/*.")) {
-      if (path.endsWith(pattern.slice(4))) return true;
+      if (path.endsWith(pattern.slice(4))) return pattern;
     } else if (pattern === path) {
-      return true;
+      return pattern;
     }
   }
-  return false;
+  return undefined;
+}
+
+export function matchesExclude(path: string, patterns: readonly string[]): boolean {
+  return matchExcludePattern(path, patterns) !== undefined;
 }
 
 /**
@@ -73,6 +107,7 @@ export async function discoverFiles(
 ): Promise<DiscoveryResult> {
   const candidates: Array<{ abs: string; rel: string }> = [];
   const diagnostics: Diagnostic[] = [];
+  const excludedByPattern = new Map<string, number>();
 
   // phase 1: walk the tree (cheap, serial — ordering comes from the final sort)
   async function walk(dirAbs: string, dirRel: string): Promise<void> {
@@ -95,11 +130,23 @@ export async function discoverFiles(
       // symlinks are never followed — repo-escape guard (13-Operations/Security.md)
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
+        // dir pruning stays a bare-name check: pattern-pruning a directory
+        // (e.g. an extension glob matching a dir literally named "x.gen.ts")
+        // would drop descendants the watcher's per-file predicate keeps —
+        // the exact parity bug the shared predicate exists to prevent
         if (!EXCLUDED_DIRS.has(entry.name)) await walk(join(dirAbs, entry.name), rel);
         continue;
       }
-      if (!entry.isFile() || EXCLUDED_FILES.has(entry.name)) continue;
-      if (exclude.length > 0 && matchesExclude(rel, exclude)) continue;
+      // same predicate the serve watcher applies to events (filter parity):
+      // isExcludedPath(rel, exclude) ≡ defaults check + pattern check below
+      if (!entry.isFile() || isExcludedPath(rel)) continue;
+      if (exclude.length > 0) {
+        const hit = matchExcludePattern(rel, exclude);
+        if (hit !== undefined) {
+          excludedByPattern.set(hit, (excludedByPattern.get(hit) ?? 0) + 1);
+          continue;
+        }
+      }
       candidates.push({ abs: join(dirAbs, entry.name), rel });
     }
   }
@@ -140,5 +187,5 @@ export async function discoverFiles(
     if (result.diagnostic) diagnostics.push(result.diagnostic);
   }
   files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  return { files, diagnostics };
+  return { files, diagnostics, excludedByPattern };
 }

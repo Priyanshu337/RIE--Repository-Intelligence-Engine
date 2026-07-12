@@ -182,6 +182,27 @@ describe("incremental scanning", () => {
     expect(incremental.graph.nodes.some((n) => n.id === "file:src/deep/c.fk")).toBe(false);
   });
 
+  test("reanalyzed lists exactly the paths analyzed this run (sorted), incremental only", async () => {
+    const { lang } = makeFakeLang();
+    const root = await repo(START);
+    const cacheDir = join(root, ".rie", "cache");
+
+    const cold = await runScan({ path: root, languages: [lang], cacheDir });
+    expect(cold.report.files.reanalyzed).toBeUndefined();
+
+    const warm = await runScan({ path: root, languages: [lang], cacheDir });
+    expect(warm.report.files.reanalyzed).toEqual([]);
+
+    await writeFile(join(root, "src/b.fk"), "sym beta\nsym betaTwo\n", "utf8");
+    const oneEdit = await runScan({ path: root, languages: [lang], cacheDir });
+    expect(oneEdit.report.files.reanalyzed).toEqual(["src/b.fk"]);
+
+    await writeFile(join(root, "src/deep/c.fk"), "sym gamma\nsym gammaTwo\n", "utf8");
+    await writeFile(join(root, "src/a.fk"), "sym alpha\nsym alphaTwo\n", "utf8");
+    const twoEdits = await runScan({ path: root, languages: [lang], cacheDir });
+    expect(twoEdits.report.files.reanalyzed).toEqual(["src/a.fk", "src/deep/c.fk"]);
+  });
+
   test("a corrupt cache falls back to a correct cold scan", async () => {
     const { lang } = makeFakeLang();
     const root = await repo(START);

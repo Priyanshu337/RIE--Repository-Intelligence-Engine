@@ -11,8 +11,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { FileFacts } from "@rie/contracts";
 
-/** bump when FileFacts extraction semantics change — invalidates all cached facts */
-export const FACTS_STAGE_VERSION = "2";
+/**
+ * Bump when FileFacts extraction semantics change — invalidates all cached
+ * facts. "3": chunked parse input (dogfooding Issue 1) — 32–65K files could
+ * previously cache silently-truncated "partial" facts under an unchanged
+ * content hash, so they must all re-parse once.
+ */
+export const FACTS_STAGE_VERSION = "3";
 
 export interface ManifestFileEntry {
   contentHash: string;

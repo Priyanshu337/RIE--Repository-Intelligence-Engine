@@ -1,7 +1,7 @@
 {
-  "name": "@rie/cli",
+  "name": "@rie-cli",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "type": "module",
   "bin": {

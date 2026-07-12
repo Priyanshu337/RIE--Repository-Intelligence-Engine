@@ -24,13 +24,18 @@ import { type BuildFileInput, buildGraph } from "../pipeline/build.js";
 import { FACTS_STAGE_VERSION, FactsCache, factsKeyOf } from "../pipeline/cache.js";
 import { classifyFile, detectLanguage } from "../pipeline/classification.js";
 import { diffGraphs, dumpStoreGraph, incrementalDelta } from "../pipeline/diff.js";
-import { discoverFiles } from "../pipeline/discovery.js";
+import { discoverFiles, EXCLUDED_DIRS } from "../pipeline/discovery.js";
 import { linkImports } from "../pipeline/link.js";
 import { linkPackages, type ManifestInfo } from "../pipeline/packages.js";
 import { mapWithConcurrency } from "../pipeline/pool.js";
 import { loadRieignore } from "../pipeline/rieignore.js";
 import { linkSemantics } from "../pipeline/semantics.js";
-import { type PathAliases, parseTsconfigAliases } from "../pipeline/tsconfig.js";
+import {
+  aliasesForPath,
+  buildTsconfigIndex,
+  hashTsconfigIndex,
+  type TsconfigReader,
+} from "../pipeline/tsconfig.js";
 
 export interface ScanOptions {
   /** path to the repository root to scan */
@@ -63,19 +68,6 @@ async function pathExists(path: string): Promise<boolean> {
     return true;
   } catch {
     return false;
-  }
-}
-
-/** Root tsconfig.json aliases (paths/baseUrl); nested tsconfigs are M3 scope. */
-async function readTsconfigAliases(
-  root: string,
-  files: BuildFileInput[],
-): Promise<PathAliases | undefined> {
-  if (!files.some((f) => f.path === "tsconfig.json")) return undefined;
-  try {
-    return parseTsconfigAliases(await readFile(join(root, "tsconfig.json"), "utf8"));
-  } catch {
-    return undefined;
   }
 }
 
@@ -144,6 +136,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   let parsed = 0;
   let analyzed = 0;
   let incremental = false;
+  let reanalyzed: string[] = [];
 
   const ok = await pathExists(options.path);
   if (!ok) {
@@ -154,12 +147,15 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       hint: "Check the path passed to `rie scan` exists and is readable.",
     });
   } else {
-    // .rieignore merges into the effective exclude set — used for both
-    // discovery and the cache versionKey, so editing .rieignore
-    // invalidates correctly (exclude is analysis-affecting, ADR-009)
+    // .rieignore (incl. rebased ancestor files, v1.1) merges into the
+    // effective exclude set — used for both discovery and the cache
+    // versionKey, so editing any consulted .rieignore invalidates correctly
+    // (exclude is analysis-affecting, ADR-009). rieignore-first so
+    // first-match attribution credits .rieignore over identical config
+    // patterns; exclusion and the sorted versionKey are order-independent.
     const rieignore = await loadRieignore(options.path);
     diagnostics.push(...rieignore.diagnostics);
-    const exclude = [...(options.exclude ?? []), ...rieignore.patterns];
+    const exclude = [...rieignore.patterns, ...(options.exclude ?? [])];
 
     // ① discovery
     let stageStart = performance.now();
@@ -167,6 +163,49 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     diagnostics.push(...discovery.diagnostics);
     discovered = discovery.files.length;
     timingsMs.discovery = performance.now() - stageStart;
+
+    // matched-nothing feedback (RIE1005): a consulted .rieignore whose
+    // patterns excluded zero files is indistinguishable from a working one —
+    // exactly the silent failure the dogfooding report hit. Patterns naming
+    // an already-default-excluded dir count as satisfied.
+    for (const source of rieignore.sources) {
+      if (source.patternCount === 0) continue;
+      let excludedCount = 0;
+      let coveredByDefaults = false;
+      for (const pattern of source.patterns) {
+        excludedCount += discovery.excludedByPattern.get(pattern) ?? 0;
+        if (
+          pattern.startsWith("**/") &&
+          pattern.endsWith("/**") &&
+          EXCLUDED_DIRS.has(pattern.slice(3, -3))
+        ) {
+          coveredByDefaults = true;
+        }
+      }
+      if (excludedCount === 0 && !coveredByDefaults) {
+        diagnostics.push({
+          code: "RIE1005",
+          severity: "info",
+          message: `${source.displayPath}: ${source.patternCount} pattern(s) excluded no files in this scan`,
+          file: source.displayPath,
+          hint: "Anchored patterns are relative to the file's own directory; slash-less names match at any depth. Built-in defaults may already cover the target.",
+        });
+      }
+    }
+
+    // per-directory tsconfig alias index (nearest-ancestor governs; extends
+    // chains may point outside the scan root — read tolerantly). Resolved
+    // BEFORE the cache opens: its hash joins the versionKey, since an
+    // alias-only edit must invalidate or the incremental store-delta path
+    // would keep stale import edges owned by unchanged files.
+    const readTsconfig: TsconfigReader = async (rel) => {
+      try {
+        return await readFile(join(options.path, rel), "utf8");
+      } catch {
+        return undefined;
+      }
+    };
+    const tsconfigIndex = await buildTsconfigIndex(discovery.files, readTsconfig);
 
     // ②–⑥ classification + detection + per-file analysis (cache-aware)
     stageStart = performance.now();
@@ -186,6 +225,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       FACTS_STAGE_VERSION,
       languages.map((l) => `${l.id}@${l.grammarVersion}`).sort(),
       [...exclude].sort(),
+      hashTsconfigIndex(tsconfigIndex),
     ]);
     const cache = options.cacheDir
       ? await FactsCache.open(options.cacheDir, versionKey)
@@ -254,13 +294,21 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     // parsed = freshly analyzed this run; cached facts are hits, not parses
     parsed = buildFiles.filter((f) => f.facts && !f.fromCache).length;
     analyzed = factsByPath.size;
+    // reanalyzed = paths whose analysis actually ran this scan — fresh parses
+    // plus crash-attempted files (never cached, retried every run); presenters
+    // use it to tell fresh diagnostics from cache replays
+    reanalyzed = buildFiles
+      .filter((f) => (f.facts !== undefined && f.fromCache !== true) || f.crashDiagnostic)
+      .map((f) => f.path)
+      .sort();
     timingsMs.analyze = performance.now() - stageStart;
 
     // ⑦ cross-file linking: modules (relative + tsconfig aliases), packages,
     // then symbol-level semantics
     stageStart = performance.now();
-    const aliases = await readTsconfigAliases(options.path, buildFiles);
-    const linked = linkImports(factsByPath, languages, aliases);
+    const linked = linkImports(factsByPath, languages, (importer) =>
+      aliasesForPath(tsconfigIndex, importer),
+    );
     diagnostics.push(...linked.diagnostics);
     const manifests = await readManifests(options.path, buildFiles);
     const packaged = linkPackages(factsByPath, manifests, linked.resolvedSpecifiers);
@@ -332,7 +380,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       // skipped = files no analyzer produced facts for (non-source, unknown
       // language, or crashed) — cached hits are analyzed, not skipped
       skipped: discovered - analyzed,
-      ...(incremental ? { changed: parsed } : {}),
+      ...(incremental ? { changed: parsed, reanalyzed } : {}),
     },
     timingsMs,
     diagnostics,

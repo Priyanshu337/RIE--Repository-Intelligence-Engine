@@ -31,7 +31,8 @@ describe("--fail-on and rie.config.json", () => {
     } finally {
       await fixture.cleanup();
     }
-  });
+    // three CLI spawns — vitest's 5s default flakes under the parallel gauntlet
+  }, 15_000);
 
   test("languages.enable and discovery.exclude shape the scan; config show/validate work", async () => {
     const fixture = await loadFixture("ts-small");

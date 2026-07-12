@@ -8,6 +8,7 @@ import { EXIT_CODES } from "@rie/contracts";
 import { ALL_LANGUAGES } from "../languages.js";
 import { parseTargetArgs } from "./common.js";
 import { loadConfig } from "./config-file.js";
+import { formatDiagnostic } from "./diagnostics.js";
 
 export async function runConfigCommand(args: string[]): Promise<number> {
   const [subcommand, ...rest] = args;
@@ -15,7 +16,7 @@ export async function runConfigCommand(args: string[]): Promise<number> {
 
   const loaded = await loadConfig(targetPath);
   for (const diagnostic of loaded.diagnostics) {
-    process.stderr.write(`${diagnostic.severity}: [${diagnostic.code}] ${diagnostic.message}\n`);
+    process.stderr.write(`${formatDiagnostic(diagnostic)}\n`);
   }
 
   switch (subcommand) {

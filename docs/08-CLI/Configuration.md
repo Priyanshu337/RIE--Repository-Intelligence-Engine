@@ -33,8 +33,8 @@ import { defineConfig } from "@rie/contracts";
 
 export default defineConfig({
   discovery: {
-    respectGitignore: true,
-    exclude: ["**/*.min.js", "vendor/**"],
+    respectGitignore: true, // planned — .gitignore is not honored yet (see 06-Pipeline/RepositoryDiscovery.md)
+    exclude: ["**/*.min.js", "vendor/**", "**/generated/**"], // exact path | subtree | **/*.ext | **/name/** (any depth)
     maxFileSizeBytes: 5_242_880,
   },
   languages: { enable: ["typescript", "javascript"] },
