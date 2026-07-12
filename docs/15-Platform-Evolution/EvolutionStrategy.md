@@ -9,8 +9,8 @@ How RIE grows from a local CLI (V1) to an editor integration (V4) to a hosted, t
 ```mermaid
 flowchart TB
     subgraph const["Constant across all versions"]
-      core["rie-core (deterministic engine)"]
-      contracts["rie-contracts (interfaces)"]
+      core["@priyanshu-dev0104/rie-core (deterministic engine)"]
+      contracts["@priyanshu-dev0104/rie-contracts (interfaces)"]
     end
     subgraph varies["Varies by version (the host + injected backends)"]
       v1[V1: CLI host + SQLite]
@@ -54,7 +54,7 @@ The classic "enterprise architecture" checklist maps onto the roadmap like this 
 
 ## Evolution principles
 
-1. **Interface stability over host stability.** Hosts change; the `rie-contracts` interfaces are the durable spine.
+1. **Interface stability over host stability.** Hosts change; the `@priyanshu-dev0104/rie-contracts` interfaces are the durable spine.
 2. **Additive, not disruptive.** New versions add packages/hosts (`apps/vscode`, `apps/server`) and backends (`graph-store-*`); they don't reshape the core (`ADR-008`).
 3. **Determinism travels.** The deterministic core runs identically in CLI, editor, and server — so results are consistent everywhere (P3).
 4. **Earn complexity.** No queues/auth/multi-tenancy until V5 needs them; designing them now (here) is cheap, building them now is waste.

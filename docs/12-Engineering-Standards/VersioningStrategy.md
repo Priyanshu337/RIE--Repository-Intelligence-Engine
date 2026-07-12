@@ -7,7 +7,7 @@ RIE has **several independently versioned contracts**. Treating them as one numb
 | Stream | Applies to | Consumers | Source of truth |
 |---|---|---|---|
 | **CLI / package version** | each `@rie/*` package + the `rie` CLI | end users | package.json (SemVer) |
-| **Engine / Plugin API** | the `rie-contracts` plugin surface | plugin authors | `apiVersion` (SemVer) |
+| **Engine / Plugin API** | the `@priyanshu-dev0104/rie-contracts` plugin surface | plugin authors | `apiVersion` (SemVer) |
 | **Graph Schema** | node/edge/property shape | graph consumers, storage | `schema_version` in `meta` (SemVer) |
 | **Output Schemas** | each plugin output shape | CI, agents, tools | `schemaId` + `schemaVersion` (`ADR-011`) |
 | **Distribution contracts** | the MCP tool surface (`mcp/v1`) + platform descriptors/templates (`integration-templates/v1`) | assistant platforms, installers | `ADR-012` / `ADR-013` |
@@ -23,7 +23,7 @@ Standard SemVer for installable packages. Breaking CLI flags/behavior or library
 - **Patch:** internal fixes, no surface change.
 - **Minor:** additive (new hook, new optional field, new query method). Existing plugins keep working.
 - **Major:** removed/changed hook or type. Plugins must update.
-- Plugins declare a **compatible range**; the host refuses incompatible plugins with a clear diagnostic (`07-Plugins/PluginArchitecture.md`). `rie-contracts` is a **peerDependency** so one contract version is shared (`DependencyManagement.md`).
+- Plugins declare a **compatible range**; the host refuses incompatible plugins with a clear diagnostic (`07-Plugins/PluginArchitecture.md`). `@priyanshu-dev0104/rie-contracts` is a **peerDependency** so one contract version is shared (`DependencyManagement.md`).
 
 ### Graph Schema (`schema_version`)
 - **Patch:** new index / doc only.
@@ -56,7 +56,7 @@ The host validates plugin↔engine at load; the store validates schema↔engine 
 ## Release mechanics
 
 - **Changesets** track per-package version intents and generate changelogs (`09-Implementation/ReleasePlan.md`).
-- The monorepo publishes packages independently at their own SemVer; a change to `rie-contracts` that bumps `apiVersion` cascades to dependents via changesets.
+- The monorepo publishes packages independently at their own SemVer; a change to `@priyanshu-dev0104/rie-contracts` that bumps `apiVersion` cascades to dependents via changesets.
 - Pre-1.0: minor may include breaking changes (documented) per SemVer's 0.x allowance; the streams above still apply so consumers can reason about scope.
 
 ## Handling the derived-data advantage
@@ -68,5 +68,5 @@ Because the graph is **always rebuildable from source**, schema evolution has a 
 1. The right stream is bumped for the change (package vs API vs graph vs output).
 2. Additive changes are minor; breaking changes are major with a migration/deprecation note.
 3. Plugin↔engine, schema↔engine, output↔schema are validated with actionable errors.
-4. `rie-contracts` is a peer dep with a declared range.
+4. `@priyanshu-dev0104/rie-contracts` is a peer dep with a declared range.
 5. Changeset + changelog accompany the change.

@@ -80,8 +80,8 @@ jobs:
         run: pnpm test
 
   # "installs and runs" is tested, not assumed: packs the runtime packages
-  # (rie-contracts, rie-core, rie-graph-store-sqlite, rie-lang-typescript,
-  # rie-cli) and installs them with plain npm into a throwaway project
+  # (@priyanshu-dev0104/rie-contracts, @priyanshu-dev0104/rie-core, @priyanshu-dev0104/rie-graph-store-sqlite, @priyanshu-dev0104/rie-lang-typescript,
+  # @priyanshu-dev0104/rie-cli) and installs them with plain npm into a throwaway project
   # (docs/09-Implementation/DevelopmentPlan.md, Phase 0).
   install-verification:
     name: End-to-end install verification (npx rie --help)

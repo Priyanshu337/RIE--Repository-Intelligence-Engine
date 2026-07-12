@@ -22,7 +22,7 @@ pnpm test                    # run the suite
 pnpm dev            # watch-build all packages
 pnpm build          # build (cached; only changed packages rebuild)
 pnpm test           # all tests
-pnpm --filter rie-core test        # scope to one package
+pnpm --filter @priyanshu-dev0104/rie-core test        # scope to one package
 pnpm lint           # biome check
 pnpm typecheck      # tsc --build (strict)
 pnpm rie -- scan ./fixtures/small   # run the CLI against a fixture

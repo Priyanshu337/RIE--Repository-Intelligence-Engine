@@ -2,7 +2,7 @@
  * Python adapter (P5 validation: a second language family through the same
  * LanguageDescriptor contract, zero core changes).
  */
-import type { FileFacts } from "rie-contracts";
+import type { FileFacts } from "@priyanshu-dev0104/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { pythonLanguage } from "../src/index.js";
 

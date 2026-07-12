@@ -19,7 +19,7 @@ import {
   type LanguageDescriptor,
   type Node,
   type RunReport,
-} from "rie-contracts";
+} from "@priyanshu-dev0104/rie-contracts";
 import { type BuildFileInput, buildGraph } from "../pipeline/build.js";
 import { FACTS_STAGE_VERSION, FactsCache, factsKeyOf } from "../pipeline/cache.js";
 import { classifyFile, detectLanguage } from "../pipeline/classification.js";

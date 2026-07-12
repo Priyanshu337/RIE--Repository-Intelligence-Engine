@@ -1,5 +1,5 @@
 {
-  "name": "rie-core",
+  "name": "@priyanshu-dev0104/rie-core",
   "version": "0.0.0",
   "private": false,
   "license": "Apache-2.0",
@@ -23,13 +23,13 @@
     "test:property": "vitest run --config ../../vitest.config.ts property"
   },
   "dependencies": {
-    "rie-contracts": "workspace:*"
+    "@priyanshu-dev0104/rie-contracts": "workspace:*"
   },
   "devDependencies": {
-    "rie-lang-python": "workspace:*",
-    "rie-graph-store-sqlite": "workspace:*",
-    "rie-lang-typescript": "workspace:*",
-    "rie-testkit": "workspace:*",
+    "@priyanshu-dev0104/rie-lang-python": "workspace:*",
+    "@priyanshu-dev0104/rie-graph-store-sqlite": "workspace:*",
+    "@priyanshu-dev0104/rie-lang-typescript": "workspace:*",
+    "@priyanshu-dev0104/rie-testkit": "workspace:*",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

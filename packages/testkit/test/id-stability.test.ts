@@ -3,11 +3,11 @@
  *
  * Node/edge ID derivation is locked here, before any pipeline code exists.
  * The incumbent tool's most persistent bug class is ID drift between
- * producers (ghost/duplicate nodes) — a single formula in rie-contracts
+ * producers (ghost/duplicate nodes) — a single formula in @priyanshu-dev0104/rie-contracts
  * plus this contract test is the structural fix
  * (docs/09-Implementation/TestingStrategy.md).
  */
-import { deriveEdgeId, deriveNodeId } from "rie-contracts";
+import { deriveEdgeId, deriveNodeId } from "@priyanshu-dev0104/rie-contracts";
 import { describe, expect, test } from "vitest";
 
 describe("node ID stability", () => {
@@ -34,8 +34,8 @@ describe("node ID stability", () => {
   });
 
   test("Package (internal): pkg:<name>", () => {
-    expect(deriveNodeId({ label: "Package", name: "rie-core", external: false })).toBe(
-      "pkg:rie-core",
+    expect(deriveNodeId({ label: "Package", name: "@priyanshu-dev0104/rie-core", external: false })).toBe(
+      "pkg:@priyanshu-dev0104/rie-core",
     );
   });
 

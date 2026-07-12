@@ -4,9 +4,9 @@
  * changes.
  */
 
-import { pythonLanguage } from "rie-lang-python";
-import { defaultLanguages } from "rie-lang-typescript";
-import { loadFixture } from "rie-testkit";
+import { pythonLanguage } from "@priyanshu-dev0104/rie-lang-python";
+import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
 import { describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

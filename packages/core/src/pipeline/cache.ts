@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { FileFacts } from "rie-contracts";
+import type { FileFacts } from "@priyanshu-dev0104/rie-contracts";
 
 /**
  * Bump when FileFacts extraction semantics change — invalidates all cached

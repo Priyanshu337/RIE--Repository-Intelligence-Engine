@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Diagnostic } from "rie-contracts";
+import type { Diagnostic } from "@priyanshu-dev0104/rie-contracts";
 import { mapWithConcurrency } from "./pool.js";
 
 export interface DiscoveredFile {

@@ -7,7 +7,7 @@
  * edge, never a guess (EdgeTypes.md §No fabrication). Heuristic resolutions
  * carry `confidence < 1`; full-confidence links carry none.
  */
-import type { Diagnostic, FileFacts, Span, SymbolFact } from "rie-contracts";
+import type { Diagnostic, FileFacts, Span, SymbolFact } from "@priyanshu-dev0104/rie-contracts";
 import type { ResolvedImport } from "./link.js";
 
 export type SemanticLinkType = "CALLS" | "INSTANTIATES" | "EXTENDS" | "IMPLEMENTS" | "REFERENCES";

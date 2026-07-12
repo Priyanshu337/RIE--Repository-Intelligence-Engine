@@ -1,4 +1,4 @@
-# rie-plugin-ai-context
+# @priyanshu-dev0104/rie-plugin-ai-context
 
 The `ai-context/v1` plugin (docs/07-Plugins/AIContextPlugin.md) — RIE's V1
 wedge: seed selection (focus refs + full-text intent) → bounded subgraph

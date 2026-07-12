@@ -51,7 +51,7 @@ flowchart TB
 
 ## Why none of this touches the core
 
-Auth/authz live entirely in the **API/service layer** (`apps/server`). `rie-core` remains a deterministic, identity-free engine — it analyzes a repo given to it and knows nothing of users or tenants. This keeps the core simple, testable, and identical across local/editor/hosted (P3, `EvolutionStrategy.md`).
+Auth/authz live entirely in the **API/service layer** (`apps/server`). `@priyanshu-dev0104/rie-core` remains a deterministic, identity-free engine — it analyzes a repo given to it and knows nothing of users or tenants. This keeps the core simple, testable, and identical across local/editor/hosted (P3, `EvolutionStrategy.md`).
 
 ## Reviewer checklist
 
@@ -59,4 +59,4 @@ Auth/authz live entirely in the **API/service layer** (`apps/server`). `rie-core
 2. RBAC scoped to tenant/project; least privilege.
 3. Tenant isolation enforced at the data layer; every request authorized against resource tenancy.
 4. Secrets per-tenant in a secret store; source encrypted; audit logs present.
-5. Auth/authz confined to the service layer; `rie-core` stays identity-free.
+5. Auth/authz confined to the service layer; `@priyanshu-dev0104/rie-core` stays identity-free.

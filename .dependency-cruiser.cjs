@@ -45,7 +45,7 @@ module.exports = {
     ].map((pkg) => ({
       name: `${pkg}-depends-only-on-contracts`,
       severity: "error",
-      comment: `@rie/${pkg}'s only workspace dependency is rie-contracts (ModuleBoundaries.md).`,
+      comment: `@rie/${pkg}'s only workspace dependency is @priyanshu-dev0104/rie-contracts (ModuleBoundaries.md).`,
       from: { path: `^packages/${pkg}/src` },
       to: { path: `^packages/(?!contracts|${pkg})[^/]+/(src|dist)` },
     })),
@@ -60,7 +60,7 @@ module.exports = {
       name: "core-depends-only-on-contracts",
       severity: "error",
       comment:
-        "rie-core's production deps must be exactly {rie-contracts, stdlib}. Concrete stores/languages/plugins are composed at the edge (apps/cli).",
+        "@priyanshu-dev0104/rie-core's production deps must be exactly {@priyanshu-dev0104/rie-contracts, stdlib}. Concrete stores/languages/plugins are composed at the edge (apps/cli).",
       from: { path: "^packages/core/src" },
       to: {
         // cross-package imports resolve through each package's `exports`
@@ -72,7 +72,7 @@ module.exports = {
     {
       name: "contracts-has-no-internal-deps",
       severity: "error",
-      comment: "rie-contracts is the stable center — it depends on nothing else in the workspace.",
+      comment: "@priyanshu-dev0104/rie-contracts is the stable center — it depends on nothing else in the workspace.",
       from: { path: "^packages/contracts/src" },
       to: { path: "^(packages|apps)/(?!contracts)" },
     },

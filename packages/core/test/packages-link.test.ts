@@ -3,7 +3,7 @@
  * §Manifest integration): node builtins, workspace-internal packages, and
  * manifest-declared externals; undeclared bare imports are diagnostics.
  */
-import type { FileFacts, Span } from "rie-contracts";
+import type { FileFacts, Span } from "@priyanshu-dev0104/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { linkPackages } from "../src/pipeline/packages.js";
 
@@ -27,7 +27,7 @@ function facts(path: string, specifiers: string[]): FileFacts {
 
 const MANIFESTS = [
   { path: "package.json", name: "root", dependencies: { lodash: "^4.17.21" } },
-  { path: "packages/contracts/package.json", name: "rie-contracts", dependencies: {} },
+  { path: "packages/contracts/package.json", name: "@priyanshu-dev0104/rie-contracts", dependencies: {} },
 ];
 
 describe("linkPackages", () => {
@@ -45,11 +45,11 @@ describe("linkPackages", () => {
   });
 
   test("workspace-internal package names resolve via discovered manifests", () => {
-    const result = linkPackages(new Map([["a.ts", facts("a.ts", ["rie-contracts"])]]), MANIFESTS);
+    const result = linkPackages(new Map([["a.ts", facts("a.ts", ["@priyanshu-dev0104/rie-contracts"])]]), MANIFESTS);
 
     expect(result.packages).toEqual([
       expect.objectContaining({
-        name: "rie-contracts",
+        name: "@priyanshu-dev0104/rie-contracts",
         external: false,
         manifestPath: "packages/contracts/package.json",
       }),

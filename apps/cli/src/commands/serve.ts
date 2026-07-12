@@ -5,8 +5,8 @@
  * disables, --no-scan implies it (opting out of freshness opts out of
  * live refresh too).
  */
-import { EXIT_CODES } from "rie-contracts";
-import { rieignoreSearchDirs } from "rie-core";
+import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
+import { rieignoreSearchDirs } from "@priyanshu-dev0104/rie-core";
 import { serveMcp } from "../mcp/server.js";
 import { startWatcher } from "../mcp/watcher.js";
 import { parseTargetArgs, takeOption } from "./common.js";

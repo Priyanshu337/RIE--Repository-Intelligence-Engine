@@ -45,7 +45,7 @@ The resolution engine is the same everywhere (`12-Engineering-Standards/Configur
 
 ## Feature flags (V5)
 
-- Environment/tenant-scoped feature flags gate risky features and enable progressive rollout — evaluated in the stateless API, never in `rie-core` (which stays deterministic and flag-free).
+- Environment/tenant-scoped feature flags gate risky features and enable progressive rollout — evaluated in the stateless API, never in `@priyanshu-dev0104/rie-core` (which stays deterministic and flag-free).
 
 ## Reviewer checklist
 

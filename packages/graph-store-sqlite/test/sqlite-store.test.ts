@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Edge, GRAPH_SCHEMA_VERSION, type GraphDelta, type Node } from "rie-contracts";
+import { type Edge, GRAPH_SCHEMA_VERSION, type GraphDelta, type Node } from "@priyanshu-dev0104/rie-contracts";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, test } from "vitest";
 import { SqliteGraphStore } from "../src/index.js";

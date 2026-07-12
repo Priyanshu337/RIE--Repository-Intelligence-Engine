@@ -1,8 +1,8 @@
 /**
  * Language adapter contracts (docs/06-Pipeline/ParserArchitecture.md,
  * docs/06-Pipeline/LanguageDetection.md, docs/06-Pipeline/SemanticAnalysis.md).
- * rie-core depends only on these interfaces; concrete adapters
- * (rie-lang-typescript, ...) implement them and are composed at the edge
+ * @priyanshu-dev0104/rie-core depends only on these interfaces; concrete adapters
+ * (@priyanshu-dev0104/rie-lang-typescript, ...) implement them and are composed at the edge
  * (apps/cli) — the same dependency inversion as GraphStore (ADR-006,
  * docs/03-Architecture/ModuleBoundaries.md).
  */

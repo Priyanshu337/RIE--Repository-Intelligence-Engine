@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { loadFixture } from "rie-testkit";
+import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
 import { describe, expect, test } from "vitest";
 
 const execFileAsync = promisify(execFile);

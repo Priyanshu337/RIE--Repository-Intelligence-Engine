@@ -7,10 +7,10 @@ flowchart TB
     dev([Developer]):::person
 
     subgraph rie[Repository Intelligence Engine]
-      cli["CLI application<br/>(rie-cli)"]:::cont
-      core["Engine core<br/>(rie-core)"]:::cont
-      host["Plugin host<br/>(rie-plugin-host)"]:::cont
-      store["GraphStore<br/>(rie-graph-store-sqlite)"]:::cont
+      cli["CLI application<br/>(@priyanshu-dev0104/rie-cli)"]:::cont
+      core["Engine core<br/>(@priyanshu-dev0104/rie-core)"]:::cont
+      host["Plugin host<br/>(@priyanshu-dev0104/rie-plugin-host)"]:::cont
+      store["GraphStore<br/>(@priyanshu-dev0104/rie-graph-store-sqlite)"]:::cont
       plugins["Plugins<br/>(@rie/plugin-*)"]:::cont
       cache[("Incremental cache<br/>.rie/cache")]:::store
       db[("Knowledge Graph<br/>.rie/graph.db")]:::store

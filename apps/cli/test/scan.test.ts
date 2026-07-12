@@ -1,14 +1,14 @@
 /**
  * E2E: invokes the built `rie` binary (docs/09-Implementation/TestingStrategy.md
  * "E2E / CLI tests"), not the TS source, so it also catches build/packaging
- * mistakes the unit tests in rie-core can't see.
+ * mistakes the unit tests in @priyanshu-dev0104/rie-core can't see.
  */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { loadFixture } from "rie-testkit";
+import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
 import { describe, expect, test } from "vitest";
 
 const execFileAsync = promisify(execFile);

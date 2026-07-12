@@ -1,15 +1,15 @@
 /**
  * `rie scan [path]` (docs/08-CLI/Commands.md). Composes the real pipeline:
- * SQLite store + TypeScript/JavaScript languages injected into rie-core
+ * SQLite store + TypeScript/JavaScript languages injected into @priyanshu-dev0104/rie-core
  * (the composition-root pattern, ModuleBoundaries.md). Incremental by
  * default via the .rie/cache facts cache (ADR-009); remaining flags
  * (--include/--exclude, --concurrency) land with the Phase 2 polish.
  */
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import { EXIT_CODES } from "rie-contracts";
-import { runScan } from "rie-core";
-import { SqliteGraphStore } from "rie-graph-store-sqlite";
+import { EXIT_CODES } from "@priyanshu-dev0104/rie-contracts";
+import { runScan } from "@priyanshu-dev0104/rie-core";
+import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";

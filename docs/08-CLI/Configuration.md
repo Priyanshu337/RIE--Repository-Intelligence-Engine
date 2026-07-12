@@ -17,7 +17,7 @@ flowchart LR
     flags --> eff[Effective config]
 ```
 
-1. **Built-in defaults** (in `rie-core`).
+1. **Built-in defaults** (in `@priyanshu-dev0104/rie-core`).
 2. **Config file** (`rie.config.{ts,js,json,yaml}` at repo root, or `--config`).
 3. **Environment variables** (`RIE_*`).
 4. **CLI flags** (highest).
@@ -26,10 +26,10 @@ Each layer deep-merges over the previous. `rie config show --sources` annotates 
 
 ## Config file
 
-Supported formats (first found, or `--config`): `rie.config.ts` → `rie.config.js` → `rie.config.json` → `rie.config.yaml`. TS/JS allow typed config with editor autocomplete (importing types from `rie-contracts`):
+Supported formats (first found, or `--config`): `rie.config.ts` → `rie.config.js` → `rie.config.json` → `rie.config.yaml`. TS/JS allow typed config with editor autocomplete (importing types from `@priyanshu-dev0104/rie-contracts`):
 
 ```ts
-import { defineConfig } from "rie-contracts";
+import { defineConfig } from "@priyanshu-dev0104/rie-contracts";
 
 export default defineConfig({
   discovery: {
@@ -49,7 +49,7 @@ export default defineConfig({
 
 ## Schema & validation
 
-- The full config schema is defined once (zod) in `rie-contracts` and reused for validation *and* type inference (`defineConfig` gives editor types).
+- The full config schema is defined once (zod) in `@priyanshu-dev0104/rie-contracts` and reused for validation *and* type inference (`defineConfig` gives editor types).
 - On load, config is validated; failures produce coded diagnostics (`RIE2xxx`, exit code `2`) pinpointing the offending key and expected shape (`ErrorHandling.md`).
 - Unknown keys are a warning by default (typo protection), strict-error via `--strict-config`.
 

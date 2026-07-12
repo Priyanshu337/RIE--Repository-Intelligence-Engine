@@ -3,8 +3,8 @@
  * determinism (run-to-run), parallel == serial, and run-to-run ordering.
  * Asserted on both the trivial fixture and the real ts-small pipeline.
  */
-import { defaultLanguages } from "rie-lang-typescript";
-import { loadFixture } from "rie-testkit";
+import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
 import { describe, expect, test } from "vitest";
 import { runScan } from "../src/index.js";
 

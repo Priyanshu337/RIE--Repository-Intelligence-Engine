@@ -5,7 +5,7 @@
  * structural difference against what the store currently holds, so writes
  * stay proportional to the change.
  */
-import type { Edge, GraphDelta, GraphStore, Node } from "rie-contracts";
+import type { Edge, GraphDelta, GraphStore, Node } from "@priyanshu-dev0104/rie-contracts";
 
 /** key-order-independent serialization for change detection */
 export function stableStringify(value: unknown): string {

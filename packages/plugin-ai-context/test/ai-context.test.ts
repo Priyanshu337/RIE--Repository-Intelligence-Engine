@@ -4,12 +4,12 @@
  * rank/prune to token budget → assemble → serialize.
  */
 
-import { runScan } from "rie-core";
-import { SqliteGraphStore } from "rie-graph-store-sqlite";
-import { defaultLanguages } from "rie-lang-typescript";
-import type { PluginRunResult } from "rie-plugin-host";
-import { runPlugins } from "rie-plugin-host";
-import { loadFixture } from "rie-testkit";
+import { runScan } from "@priyanshu-dev0104/rie-core";
+import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
+import { defaultLanguages } from "@priyanshu-dev0104/rie-lang-typescript";
+import type { PluginRunResult } from "@priyanshu-dev0104/rie-plugin-host";
+import { runPlugins } from "@priyanshu-dev0104/rie-plugin-host";
+import { loadFixture } from "@priyanshu-dev0104/rie-testkit";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { aiContextPlugin } from "../src/index.js";
 

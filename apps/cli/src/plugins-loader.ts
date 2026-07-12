@@ -9,9 +9,9 @@
 import { createRequire } from "node:module";
 import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Diagnostic, RiePlugin } from "rie-contracts";
-import { aiContextPlugin } from "rie-plugin-ai-context";
-import { reportPlugin } from "rie-plugin-report";
+import type { Diagnostic, RiePlugin } from "@priyanshu-dev0104/rie-contracts";
+import { aiContextPlugin } from "@priyanshu-dev0104/rie-plugin-ai-context";
+import { reportPlugin } from "@priyanshu-dev0104/rie-plugin-report";
 
 export const FIRST_PARTY_PLUGINS: RiePlugin[] = [reportPlugin, aiContextPlugin];
 

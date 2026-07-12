@@ -109,7 +109,7 @@ The existing `09-Implementation/DevelopmentPlan.md` (M0–M4) is sound and stays
 
 ### Scope amendments to M0–M4 (informed by Graphify's failure modes)
 
-- **M0:** add an **ID-stability contract test** to `rie-testkit` from day one (Graphify's ghost-node bug class #811/#550/#1033/#1104 is the cautionary tale). Add generated-artifact drift checks to CI if any files are generated.
+- **M0:** add an **ID-stability contract test** to `@priyanshu-dev0104/rie-testkit` from day one (Graphify's ghost-node bug class #811/#550/#1033/#1104 is the cautionary tale). Add generated-artifact drift checks to CI if any files are generated.
 - **M1:** golden tests must include **parallel == serial** and **run-to-run ordering** assertions (Graphify shipped completion-order nondeterminism to prod, #1632).
 - **M2:** treat import-resolution edge cases as the milestone's main budget; adopt Graphify-style per-language fixture files + one test file per resolver; keep the honest `resolved:false` path exercised.
 - **M3:** eval baseline = repomix **and** `graphify query`; add the token-efficiency benchmark (their 71.5× claim sets the public bar; publish a `worked/`-style reproducible corpus).

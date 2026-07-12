@@ -3,7 +3,7 @@
  * Framework-agnostic: each helper throws on mismatch, which any test
  * runner (vitest included) reports as a failing test.
  */
-import type { Edge, Node } from "rie-contracts";
+import type { Edge, Node } from "@priyanshu-dev0104/rie-contracts";
 
 export function expectNode(nodes: readonly Node[], id: string, expected: Partial<Node> = {}): Node {
   const node = nodes.find((n) => n.id === id);

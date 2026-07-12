@@ -19,7 +19,7 @@ import {
   type SearchQuery,
   type StoreOptions,
   type TraversalQuery,
-} from "rie-contracts";
+} from "@priyanshu-dev0104/rie-contracts";
 import Database from "better-sqlite3";
 
 /** Implementation-specific summary used by `rie graph stats` (beyond the GraphStore contract). */

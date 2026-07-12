@@ -1,4 +1,4 @@
-import type { FileFacts, SymbolFact } from "rie-contracts";
+import type { FileFacts, SymbolFact } from "@priyanshu-dev0104/rie-contracts";
 import { describe, expect, test } from "vitest";
 import { javascriptLanguage, typescriptLanguage } from "../src/index.js";
 

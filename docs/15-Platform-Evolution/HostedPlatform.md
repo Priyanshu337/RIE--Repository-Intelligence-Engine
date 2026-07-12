@@ -13,7 +13,7 @@ flowchart TB
     web[Web UI / agents / CI] --> api[Stateless API service]
     api --> authz[AuthN/AuthZ + tenancy]
     api --> jobs[(Job queue)]
-    jobs --> workers[Scan/plugin worker fleet<br/>= same rie-core]
+    jobs --> workers[Scan/plugin worker fleet<br/>= same @priyanshu-dev0104/rie-core]
     api --> gstore[(Graph store: server graph DB<br/>or per-project SQLite)]
     workers --> gstore
     api --> meta[(Metadata DB: tenants, repos, jobs)]

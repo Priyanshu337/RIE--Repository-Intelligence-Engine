@@ -6,7 +6,7 @@
  * become diagnostics, never fabricated edges (EdgeTypes.md §Resolution).
  */
 import { posix } from "node:path";
-import type { Diagnostic, FileFacts, ImportKind, LanguageDescriptor } from "rie-contracts";
+import type { Diagnostic, FileFacts, ImportKind, LanguageDescriptor } from "@priyanshu-dev0104/rie-contracts";
 import { type PathAliases, resolveAlias } from "./tsconfig.js";
 
 export interface ResolvedImport {

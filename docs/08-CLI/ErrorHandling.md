@@ -11,7 +11,7 @@ How RIE reports problems to users. This is the **user-facing** view; the cross-c
 
 ## Diagnostics
 
-Structured, coded, actionable (`Diagnostic` from `rie-contracts`):
+Structured, coded, actionable (`Diagnostic` from `@priyanshu-dev0104/rie-contracts`):
 
 ```ts
 interface Diagnostic {

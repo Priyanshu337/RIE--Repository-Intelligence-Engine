@@ -3,8 +3,8 @@
  * (docs/08-CLI/Commands.md — "a small, safe query DSL over the GraphQuery
  * primitives; never raw SQL").
  */
-import type { Edge, GraphDelta, Node } from "rie-contracts";
-import { SqliteGraphStore } from "rie-graph-store-sqlite";
+import type { Edge, GraphDelta, Node } from "@priyanshu-dev0104/rie-contracts";
+import { SqliteGraphStore } from "@priyanshu-dev0104/rie-graph-store-sqlite";
 import { afterEach, describe, expect, test } from "vitest";
 import { createGraphQuery, executeQuery, parseQuery, resolveNodeRef } from "../src/index.js";
 

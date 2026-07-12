@@ -105,7 +105,7 @@ interface Output {
 ## Writing a minimal plugin (illustrative)
 
 ```ts
-import type { RiePlugin } from "rie-contracts";
+import type { RiePlugin } from "@priyanshu-dev0104/rie-contracts";
 
 const plugin: RiePlugin = {
   name: "orphan-files",

@@ -15,7 +15,7 @@ import {
   type InstallScope,
   type PlatformDescriptor,
   type PlatformFile,
-} from "rie-contracts";
+} from "@priyanshu-dev0104/rie-contracts";
 import { type MergeSpec, mergeSpecFor, renderTemplate } from "./templates.js";
 
 export interface InstallDirs {
