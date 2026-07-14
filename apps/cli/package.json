@@ -1,20 +1,44 @@
 {
   "name": "@ri-engine/rie-cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": false,
+  "description": "Repository Intelligence Engine CLI (rie) - scan repositories, build code graphs, and generate AI-ready context",
+  "keywords": [
+    "code-analysis",
+    "static-analysis",
+    "code-graph",
+    "repository-intelligence",
+    "tree-sitter",
+    "cli",
+    "ai-context"
+  ],
   "license": "Apache-2.0",
+  "author": "Priyanshu Choudhary <priyanshuc0104@gmail.com>",
+  "homepage": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
     "rie": "./dist/src/index.js"
   },
   "files": [
-    "dist"
+    "dist/src"
   ],
   "scripts": {
     "build": "tsc --build && chmod +x dist/src/index.js",
     "typecheck": "tsc --build",
     "dev": "tsc --build --watch",
-    "test": "vitest run --config ../../vitest.config.ts"
+    "test": "vitest run --config ../../vitest.config.ts",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@ri-engine/rie-contracts": "workspace:*",

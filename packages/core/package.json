@@ -1,9 +1,30 @@
 {
   "name": "@ri-engine/rie-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": false,
+  "description": "Core orchestration engine for scanning repositories and building code intelligence graphs",
+  "keywords": [
+    "code-analysis",
+    "static-analysis",
+    "code-graph",
+    "repository-intelligence",
+    "tree-sitter"
+  ],
   "license": "Apache-2.0",
+  "author": "Priyanshu Choudhary <priyanshuc0104@gmail.com>",
+  "homepage": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "exports": {
@@ -13,14 +34,15 @@
     }
   },
   "files": [
-    "dist"
+    "dist/src"
   ],
   "scripts": {
     "build": "tsc --build",
     "typecheck": "tsc --build",
     "dev": "tsc --build --watch",
     "test": "vitest run --config ../../vitest.config.ts",
-    "test:property": "vitest run --config ../../vitest.config.ts property"
+    "test:property": "vitest run --config ../../vitest.config.ts property",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@ri-engine/rie-contracts": "workspace:*"

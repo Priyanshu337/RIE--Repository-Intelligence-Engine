@@ -1,7 +1,8 @@
 {
   "name": "@ri-engine/rie-testkit",
-  "version": "0.0.0",
-  "private": false,
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal test utilities for the Repository Intelligence Engine (not published)",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/src/index.js",

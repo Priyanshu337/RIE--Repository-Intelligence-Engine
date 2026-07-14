@@ -1,9 +1,30 @@
 {
   "name": "@ri-engine/rie-graph-store-sqlite",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": false,
+  "description": "SQLite-backed graph store for the Repository Intelligence Engine",
+  "keywords": [
+    "code-analysis",
+    "static-analysis",
+    "code-graph",
+    "repository-intelligence",
+    "tree-sitter"
+  ],
   "license": "Apache-2.0",
+  "author": "Priyanshu Choudhary <priyanshuc0104@gmail.com>",
+  "homepage": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine.git",
+    "directory": "packages/graph-store-sqlite"
+  },
+  "bugs": {
+    "url": "https://github.com/Priyanshu337/RIE--Repository-Intelligence-Engine/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "exports": {
@@ -13,13 +34,14 @@
     }
   },
   "files": [
-    "dist"
+    "dist/src"
   ],
   "scripts": {
     "build": "tsc --build",
     "typecheck": "tsc --build",
     "dev": "tsc --build --watch",
-    "test": "vitest run --config ../../vitest.config.ts"
+    "test": "vitest run --config ../../vitest.config.ts",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@ri-engine/rie-contracts": "workspace:*",
