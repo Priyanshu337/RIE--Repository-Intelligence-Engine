@@ -1,9 +1,9 @@
 /**
- * The default GraphStore: SQLite via better-sqlite3 (ADR-007,
- * docs/05-KnowledgeGraph/GraphSchema.md). Hybrid physical schema — hot,
- * filterable fields are columns; the long tail lives in JSON `props`.
- * better-sqlite3 is synchronous; the async GraphStore surface wraps it so
- * alternate backends (server stores, WASM) fit the same contract.
+ * The default GraphStore: SQLite via the built-in node:sqlite driver behind
+ * the db.ts seam (ADR-007, docs/05-KnowledgeGraph/GraphSchema.md). Hybrid
+ * physical schema — hot, filterable fields are columns; the long tail lives
+ * in JSON `props`. The driver is synchronous; the async GraphStore surface
+ * wraps it so alternate backends (server stores, WASM) fit the same contract.
  */
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -20,7 +20,7 @@ import {
   type StoreOptions,
   type TraversalQuery,
 } from "@ri-engine/rie-contracts";
-import Database from "better-sqlite3";
+import { type Db, type DbStatement, openDatabase } from "./db.js";
 
 /** Implementation-specific summary used by `rie graph stats` (beyond the GraphStore contract). */
 export interface GraphStats {
@@ -135,18 +135,18 @@ function ftsQuery(text: string): string {
 }
 
 export class SqliteGraphStore implements GraphStore {
-  #db: Database.Database | undefined;
+  #db: Db | undefined;
   /** statement cache — preparing per call dominates query cost on big graphs */
-  #statements = new Map<string, Database.Statement>();
+  #statements = new Map<string, DbStatement>();
 
-  #database(): Database.Database {
+  #database(): Db {
     if (!this.#db) {
       throw new Error("SqliteGraphStore: not open — call open() first");
     }
     return this.#db;
   }
 
-  #prepare(sql: string): Database.Statement {
+  #prepare(sql: string): DbStatement {
     let statement = this.#statements.get(sql);
     if (!statement) {
       statement = this.#database().prepare(sql);
@@ -160,10 +160,10 @@ export class SqliteGraphStore implements GraphStore {
     if (opts.path !== ":memory:" && !opts.readonly) {
       mkdirSync(dirname(opts.path), { recursive: true });
     }
-    const db = new Database(opts.path, { readonly: opts.readonly ?? false });
+    const db = openDatabase(opts.path, { readonly: opts.readonly ?? false });
     if (!opts.readonly) {
-      db.pragma("journal_mode = WAL");
-      db.pragma("synchronous = NORMAL");
+      db.exec("PRAGMA journal_mode = WAL;");
+      db.exec("PRAGMA synchronous = NORMAL;");
       db.exec(DDL);
 
       // Versioned-contract check (GraphSchema.md §Schema versioning): the graph
@@ -233,7 +233,8 @@ export class SqliteGraphStore implements GraphStore {
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
     );
 
-    const apply = db.transaction((d: GraphDelta) => {
+    const d = delta;
+    db.transaction(() => {
       const ftsIds = [...d.upsertNodes.map((n) => n.id), ...d.deleteNodeIds];
       if (ftsIds.length > 0) deleteFtsBatch.run(JSON.stringify(ftsIds));
 
@@ -272,7 +273,6 @@ export class SqliteGraphStore implements GraphStore {
       }
       upsertCounts.run();
     });
-    apply(delta);
     return Promise.resolve();
   }
 
@@ -301,7 +301,7 @@ export class SqliteGraphStore implements GraphStore {
     const db = this.#database();
     db.transaction(() => {
       db.exec("DELETE FROM nodes; DELETE FROM edges; DELETE FROM nodes_fts;");
-    })();
+    });
     return Promise.resolve();
   }
 

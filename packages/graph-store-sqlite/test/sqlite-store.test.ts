@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Edge, GRAPH_SCHEMA_VERSION, type GraphDelta, type Node } from "@ri-engine/rie-contracts";
-import Database from "better-sqlite3";
+import { openDatabase } from "../src/db.js";
 import { afterEach, describe, expect, test } from "vitest";
 import { SqliteGraphStore } from "../src/index.js";
 
@@ -255,7 +255,7 @@ describe("SqliteGraphStore", () => {
         deleteEdgeIds: ["DECLARES:mod:src/a.ts->:sym:src/a.ts#login:function"],
       }),
     );
-    const raw = new Database(dbPath, { readonly: true });
+    const raw = openDatabase(dbPath, { readonly: true });
     try {
       const meta = Object.fromEntries(
         (
