@@ -81,7 +81,7 @@ Commands:
   plugins <sub>       List or run plugins incl. config extensions (list|run <name>)
   install             Install RIE into AI assistants (--platform <id> | --all | --list | --check)
   uninstall           Reverse an install (byte-identical restore)
-  hook <sub>          Git post-commit/post-checkout incremental rescan (install|uninstall|status)
+  hook <sub>          Git rescan hooks (install|uninstall|status) + pre-tool-use steering (stdin JSON)
   config <sub>        Show or validate rie.config.json (show|validate)
   doctor [--fix]      Check node version, sqlite, graph integrity, stale locks
   benchmark [path]    Context-token reduction vs naively dumping all parsed files (--for <q>)

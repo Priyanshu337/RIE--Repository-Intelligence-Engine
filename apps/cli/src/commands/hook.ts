@@ -42,9 +42,50 @@ function withoutBlock(existing: string): string | undefined {
   return result.trim() === "" || result.trim() === "#!/bin/sh" ? undefined : result;
 }
 
+/** read all of stdin (the PreToolUse hook payload) */
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/**
+ * `rie hook pre-tool-use` (field report I13): assistant steering. Reads the
+ * PreToolUse JSON on stdin; when the repo has a graph and the Grep/Glob
+ * pattern looks like a plain identifier, suggests the concrete graph query
+ * that answers it structurally. ALWAYS exits 0 and never blocks the tool —
+ * every failure path is silence.
+ */
+async function runPreToolUseHook(targetPath: string): Promise<number> {
+  try {
+    if (!existsSync(graphDbPath(targetPath))) return EXIT_CODES.success;
+    const payload = JSON.parse(await readStdin()) as {
+      tool_input?: { pattern?: unknown };
+    };
+    const pattern = payload.tool_input?.pattern;
+    // only steer on bare identifiers — a real regex means the user wants grep
+    if (typeof pattern !== "string" || !/^[A-Za-z_$][\w$]*$/.test(pattern)) {
+      return EXIT_CODES.success;
+    }
+    const context =
+      `This repository has a RIE knowledge graph that may answer this faster than Grep: ` +
+      `try \`rie query 'search ${pattern}'\` or \`rie query 'callers of ${pattern} depth 2'\` ` +
+      `(or the MCP query_graph tool).`;
+    process.stdout.write(
+      `${JSON.stringify({
+        hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: context },
+      })}\n`,
+    );
+    return EXIT_CODES.success;
+  } catch {
+    return EXIT_CODES.success; // fail-open by contract
+  }
+}
+
 export async function runHookCommand(args: string[]): Promise<number> {
   const [subcommand, ...rest] = args;
   const { targetPath } = parseTargetArgs(rest);
+  if (subcommand === "pre-tool-use") return runPreToolUseHook(targetPath);
   const hooksDir = join(targetPath, ".git", "hooks");
 
   if (!existsSync(join(targetPath, ".git"))) {
