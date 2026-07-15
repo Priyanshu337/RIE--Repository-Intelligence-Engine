@@ -326,8 +326,11 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     // ⑦ cross-file linking: modules (relative + tsconfig aliases), packages,
     // then symbol-level semantics
     stageStart = performance.now();
-    const linked = linkImports(factsByPath, languages, (importer) =>
-      aliasesForPath(tsconfigIndex, importer),
+    const linked = linkImports(
+      factsByPath,
+      languages,
+      (importer) => aliasesForPath(tsconfigIndex, importer),
+      new Set(discovery.files.map((f) => f.path)),
     );
     diagnostics.push(...linked.diagnostics);
     const manifests = await readManifests(options.path, buildFiles);
