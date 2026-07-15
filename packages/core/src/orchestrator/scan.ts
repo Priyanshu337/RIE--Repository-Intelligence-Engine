@@ -50,13 +50,17 @@ export interface ScanOptions {
   cacheDir?: string;
   /** ignore cached facts (cold rebuild) while still refreshing the cache */
   force?: boolean;
-  /** discovery exclude patterns (dir prefixes, extension globs, exact paths) — analysis-affecting, in the cache key; .rieignore patterns are merged in additively */
+  /** discovery exclude patterns (gitignore syntax) — analysis-affecting, in the cache key; .rieignore patterns are merged in additively */
   exclude?: string[];
+  /** honor .gitignore files during discovery (default true — field report I5) */
+  respectGitignore?: boolean;
 }
 
 export interface ScanResult {
   graph: { nodes: Node[]; edges: Edge[] };
   report: RunReport;
+  /** merged excludes actually applied (.rieignore ∪ config ∪ collected .gitignore) — watcher filter parity */
+  effectiveExclude: string[];
 }
 
 const ENGINE_VERSION = "0.0.0";
@@ -134,6 +138,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   let edges: Edge[] = [];
   let discovered = 0;
   let parsed = 0;
+  let effectiveExclude: string[] = [];
   let analyzed = 0;
   let incremental = false;
   let reanalyzed: string[] = [];
@@ -156,12 +161,18 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     const rieignore = await loadRieignore(options.path);
     diagnostics.push(...rieignore.diagnostics);
     const exclude = [...rieignore.patterns, ...(options.exclude ?? [])];
+    effectiveExclude = exclude;
 
     // ① discovery
     let stageStart = performance.now();
-    const discovery = await discoverFiles(options.path, exclude);
+    const discovery = await discoverFiles(options.path, exclude, {
+      ...(options.respectGitignore !== undefined
+        ? { respectGitignore: options.respectGitignore }
+        : {}),
+    });
     diagnostics.push(...discovery.diagnostics);
     discovered = discovery.files.length;
+    effectiveExclude = [...exclude, ...discovery.gitignorePatterns];
     timingsMs.discovery = performance.now() - stageStart;
 
     // matched-nothing feedback (RIE1005): a consulted .rieignore whose
@@ -172,16 +183,15 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       if (source.patternCount === 0) continue;
       let excludedCount = 0;
       let coveredByDefaults = false;
+      let allNegations = true;
       for (const pattern of source.patterns) {
         excludedCount += discovery.excludedByPattern.get(pattern) ?? 0;
-        if (
-          pattern.startsWith("**/") &&
-          pattern.endsWith("/**") &&
-          EXCLUDED_DIRS.has(pattern.slice(3, -3))
-        ) {
-          coveredByDefaults = true;
-        }
+        if (!pattern.startsWith("!")) allNegations = false;
+        // a pattern naming an already-default-excluded dir counts as satisfied
+        const bare = pattern.replace(/^(\*\*\/|\/)/, "").replace(/(\/\*\*|\/)$/, "");
+        if (EXCLUDED_DIRS.has(bare)) coveredByDefaults = true;
       }
+      if (allNegations) continue; // re-include-only files legitimately exclude nothing
       if (excludedCount === 0 && !coveredByDefaults) {
         diagnostics.push({
           code: "RIE1005",
@@ -225,6 +235,8 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       FACTS_STAGE_VERSION,
       languages.map((l) => `${l.id}@${l.grammarVersion}`).sort(),
       [...exclude].sort(),
+      // .gitignore is analysis-affecting too: an ignore edit must invalidate
+      [...discovery.gitignorePatterns].sort(),
       hashTsconfigIndex(tsconfigIndex),
     ]);
     const cache = options.cacheDir
@@ -388,5 +400,5 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     incremental,
   };
 
-  return { graph: { nodes, edges }, report };
+  return { graph: { nodes, edges }, report, effectiveExclude };
 }

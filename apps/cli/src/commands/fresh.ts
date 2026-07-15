@@ -6,7 +6,7 @@
  */
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import { loadRieignore, runScan } from "@ri-engine/rie-core";
+import { runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath } from "./common.js";
@@ -35,12 +35,8 @@ export async function openFreshStore(
   let effectiveExclude: readonly string[] = [];
 
   const scan = async (errorsOnly: boolean): Promise<void> => {
-    // runScan re-reads .rieignore itself; this read only refreshes the
-    // watcher's event filter (spec: re-call after each rescan)
-    const rieignore = await loadRieignore(targetPath);
-    effectiveExclude = [...(configExclude ?? []), ...rieignore.patterns];
     const enabledLanguages = enable;
-    const { report } = await runScan({
+    const { report, effectiveExclude: applied } = await runScan({
       path: targetPath,
       languages: enabledLanguages
         ? ALL_LANGUAGES.filter((l) => enabledLanguages.includes(l.id))
@@ -49,6 +45,9 @@ export async function openFreshStore(
       store,
       cacheDir: join(targetPath, ".rie", "cache"),
     });
+    // the scan's own merged excludes (.rieignore ∪ config ∪ .gitignore)
+    // refresh the watcher's event filter (spec: re-call after each rescan)
+    effectiveExclude = applied;
     printDiagnostics(report.diagnostics, {
       errorsOnly,
       debug: opts?.debug ?? false,

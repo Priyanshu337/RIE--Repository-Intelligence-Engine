@@ -89,6 +89,13 @@ Global options:
   --no-scan        Skip the freshness scan (graph-consuming commands)
   --version        Print the engine version
   --help           Print this help
+
+Ignores:
+  .rieignore + .gitignore are honored (full gitignore syntax incl. !negation).
+  Defaults exclude node_modules, .git, .rie, dist, build, out, .next, .turbo,
+  coverage, .cache, graphify-out, *.tsbuildinfo, and similar; re-include with
+  e.g. "!out/" in .rieignore. Disable .gitignore via rie.config.json
+  discovery.respectGitignore=false.
 `;
 
 async function main(argv: string[]): Promise<number> {

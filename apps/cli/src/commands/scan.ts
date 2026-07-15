@@ -54,6 +54,7 @@ export async function runScanCommand(args: string[]): Promise<number> {
   const enable = loaded.config.languages?.enable;
   const languages = enable ? ALL_LANGUAGES.filter((l) => enable.includes(l.id)) : ALL_LANGUAGES;
   const exclude = loaded.config.discovery?.exclude;
+  const respectGitignore = loaded.config.discovery?.respectGitignore;
 
   // only persist when the target exists — opening the store would otherwise
   // create the missing directory as a side effect
@@ -71,6 +72,7 @@ export async function runScanCommand(args: string[]): Promise<number> {
       path: targetPath,
       languages,
       ...(exclude !== undefined ? { exclude } : {}),
+      ...(respectGitignore !== undefined ? { respectGitignore } : {}),
       ...(store !== undefined ? { store } : {}),
       ...(store !== undefined && !noCache ? { cacheDir: join(targetPath, ".rie", "cache") } : {}),
       ...(force ? { force: true } : {}),
