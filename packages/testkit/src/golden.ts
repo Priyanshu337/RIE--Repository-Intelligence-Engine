@@ -19,7 +19,8 @@ export function expectGoldenMatch(
   opts: GoldenOptions,
 ): void {
   const path = join(opts.dir, `${fixtureName}.${stageName}.golden`);
-  const shouldUpdate = process.argv.includes("--update-goldens");
+  const shouldUpdate =
+    process.argv.includes("--update-goldens") || process.env.RIE_UPDATE_GOLDENS === "1";
 
   if (shouldUpdate || !existsSync(path)) {
     mkdirSync(dirname(path), { recursive: true });

@@ -57,6 +57,12 @@
 - **src/wip.ts** (1 modules)
   - src/wip.ts
 
+## Communities
+
+- **src** (4 modules): src/app.ts, src/boot.ts, src/index.ts, src/util/logger.ts
+- **src-2** (3 modules): src/auth/crypto.ts, src/auth/service.ts, src/models/user.ts
+- **misc** (6 modules): src/broken.ts, src/legacy.js, src/models/account.ts, src/models/base.ts, src/util/format.ts, …
+
 ## Entry points
 
 - src/boot.ts

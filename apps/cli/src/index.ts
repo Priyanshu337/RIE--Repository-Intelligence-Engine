@@ -71,7 +71,8 @@ Commands:
   scan [path]         Scan a repository, build + persist its knowledge graph
   context             Generate a structure-aware AI context bundle (ai-context/v1)
   query '<expr>'      Run a bounded graph query (callers of X, search Y, ...)
-  report [path]       Deterministic repo summary: hubs, clusters, entry points (report/v1)
+  report [path]       Deterministic repo summary: hubs, communities, entry points (report/v1)
+                      --html writes a self-contained offline page (-o <file> to name it)
   graph stats [path]  Node/edge counts and top hubs of the persisted graph
   graph path <a> <b>  Shortest path between two nodes (id, symbol, or module)
   graph show <ref>    One node in detail: fields + neighbors by edge type
