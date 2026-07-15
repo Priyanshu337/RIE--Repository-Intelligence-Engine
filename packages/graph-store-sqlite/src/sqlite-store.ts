@@ -483,13 +483,24 @@ export class SqliteGraphStore implements GraphStore {
       .all() as Array<{ type: string; n: number }>) {
       edgesByType[row.type] = row.n;
     }
+    // Single pass over edges (field report I2/I9): the old per-node correlated
+    // subqueries were O(nodes × edges) — the composite (type, src)/(type, dst)
+    // indexes cannot serve a src-only predicate, so 20K nodes × 58K edges
+    // burned 6+ CPU-minutes. Aggregating once is O(edges). Edge-less nodes
+    // can never be hubs, so the inner JOIN also skips them entirely.
     const topHubs = (
       db
         .prepare(
-          `SELECT n.id, n.name,
-             (SELECT count(*) FROM edges e WHERE e.src = n.id) +
-             (SELECT count(*) FROM edges e WHERE e.dst = n.id) AS degree
-           FROM nodes n ORDER BY degree DESC, n.id ASC LIMIT 5`,
+          `WITH deg AS (
+             SELECT nid, SUM(c) AS degree FROM (
+               SELECT src AS nid, count(*) AS c FROM edges GROUP BY src
+               UNION ALL
+               SELECT dst AS nid, count(*) AS c FROM edges GROUP BY dst
+             ) GROUP BY nid
+           )
+           SELECT n.id, n.name, d.degree
+           FROM deg d JOIN nodes n ON n.id = d.nid
+           ORDER BY d.degree DESC, n.id ASC LIMIT 5`,
         )
         .all() as Array<{ id: string; name: string | null; degree: number }>
     ).map((row) => ({
