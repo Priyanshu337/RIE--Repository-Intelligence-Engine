@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { acquireRieLock, runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
-import { graphDbPath } from "./common.js";
+import { backupBeforeDestructiveOpen, graphDbPath } from "./common.js";
 import { loadConfig } from "./config-file.js";
 import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
 
@@ -33,6 +33,9 @@ export async function openFreshStore(
     opts?.noScan === true
       ? undefined
       : await acquireRieLock(join(targetPath, ".rie"), opts?.command ?? "rie");
+  if (opts?.noScan !== true) {
+    await backupBeforeDestructiveOpen(targetPath); // I15: schema rebuilds drop data
+  }
   const store = new SqliteGraphStore();
   await store.open({ path: graphDbPath(targetPath) });
 

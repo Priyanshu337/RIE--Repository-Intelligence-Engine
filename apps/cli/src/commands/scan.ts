@@ -11,7 +11,7 @@ import { EXIT_CODES } from "@ri-engine/rie-contracts";
 import { acquireRieLock, runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
-import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
+import { backupBeforeDestructiveOpen, graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";
 import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
 
@@ -69,6 +69,7 @@ export async function runScanCommand(args: string[]): Promise<number> {
   if (targetExists) {
     // single-writer guard (field report I8) — RieLockError surfaces friendly
     releaseLock = await acquireRieLock(join(targetPath, ".rie"), "scan");
+    await backupBeforeDestructiveOpen(targetPath); // I15: schema rebuilds drop data
     store = new SqliteGraphStore();
     await store.open({ path: graphDbPath(targetPath) });
   }

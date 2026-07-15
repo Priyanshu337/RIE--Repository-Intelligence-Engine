@@ -1,3 +1,4 @@
+export * from "./orchestrator/backup.js";
 export * from "./orchestrator/lock.js";
 export * from "./orchestrator/scan.js";
 export {
