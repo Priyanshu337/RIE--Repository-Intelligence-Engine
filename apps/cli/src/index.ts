@@ -12,6 +12,7 @@ import { pathToFileURL } from "node:url";
 import { EXIT_CODES } from "@ri-engine/rie-contracts";
 import { runConfigCommand } from "./commands/config.js";
 import { runContextCommand } from "./commands/context.js";
+import { runBenchmarkCommand } from "./commands/benchmark.js";
 import { runDoctorCommand } from "./commands/doctor.js";
 import { runGraphCommand } from "./commands/graph.js";
 import { runHookCommand } from "./commands/hook.js";
@@ -83,6 +84,7 @@ Commands:
   hook <sub>          Git post-commit/post-checkout incremental rescan (install|uninstall|status)
   config <sub>        Show or validate rie.config.json (show|validate)
   doctor [--fix]      Check node version, sqlite, graph integrity, stale locks
+  benchmark [path]    Context-token reduction vs naively dumping all parsed files (--for <q>)
 
 Global options:
   -C, --cwd <dir>  Run as if in <dir>
@@ -142,6 +144,8 @@ async function main(argv: string[]): Promise<number> {
       return runUninstallCommand(rest);
     case "doctor":
       return runDoctorCommand(rest);
+    case "benchmark":
+      return runBenchmarkCommand(rest);
     default:
       process.stderr.write(`rie: unknown command "${command}"\n\n${HELP_TEXT}`);
       return EXIT_CODES.usageError;
