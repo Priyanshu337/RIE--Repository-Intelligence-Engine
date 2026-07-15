@@ -2,7 +2,11 @@
  * Shared argument helpers for the hand-rolled M1 command surface — replaced
  * wholesale when a real parser lands with the Phase 3 commands.
  */
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { GRAPH_SCHEMA_VERSION } from "@ri-engine/rie-contracts";
+import { backupGraph } from "@ri-engine/rie-core";
+import { openDatabase } from "@ri-engine/rie-graph-store-sqlite";
 
 export interface TargetArgs {
   targetPath: string;
@@ -56,4 +60,32 @@ export function takeAllOptions(args: string[], ...names: string[]): string[] {
     if (value === undefined) return values;
     values.push(value);
   }
+}
+
+/**
+ * Back up the graph before a destructive open (field report I15): opening a
+ * store whose on-disk schema version differs triggers a drop-and-rebuild, so
+ * the old graph.db is copied to .rie/backups/<timestamp>/ first (keep 3).
+ * Returns the backup path when one was taken.
+ */
+export async function backupBeforeDestructiveOpen(targetPath: string): Promise<string | null> {
+  const dbPath = graphDbPath(targetPath);
+  if (!existsSync(dbPath)) return null;
+  let onDisk: string | undefined;
+  try {
+    const db = openDatabase(dbPath, { readonly: true });
+    const row = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get() as
+      | { value: string }
+      | undefined;
+    db.close();
+    onDisk = row?.value;
+  } catch {
+    onDisk = undefined; // unreadable db counts as destructive-open territory
+  }
+  if (onDisk === GRAPH_SCHEMA_VERSION) return null;
+  const backup = await backupGraph(join(targetPath, ".rie"));
+  if (backup !== null) {
+    process.stderr.write(`schema change detected — backed up graph to ${backup}\n`);
+  }
+  return backup;
 }

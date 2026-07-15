@@ -23,7 +23,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -44,11 +44,9 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@ri-engine/rie-contracts": "workspace:*",
-    "better-sqlite3": "^12.4.1"
+    "@ri-engine/rie-contracts": "workspace:*"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"

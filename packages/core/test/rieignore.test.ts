@@ -1,9 +1,10 @@
 /**
- * .rieignore v1.1 (docs/06-Pipeline/RepositoryDiscovery.md, ADR-014):
- * gitignore-style slash-rule anchoring, ancestor loading up to the .git
- * boundary with pattern rebasing, per-source provenance, and matched-nothing
- * feedback. Unsupported lines warn (RIE1003) and are skipped; a missing file
- * is not an error.
+ * .rieignore v2 (docs/06-Pipeline/RepositoryDiscovery.md, ADR-014 + field
+ * report I5): FULL gitignore syntax (negation, wildcards) passed through
+ * verbatim, ancestor loading up to the .git boundary with pattern rebasing
+ * (farthest-first so nearest rules win), per-source provenance, and
+ * matched-nothing feedback. Only degenerate lines warn (RIE1003); a missing
+ * file is not an error.
  */
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -38,56 +39,44 @@ async function makeTree(entries: Record<string, string>): Promise<string> {
   return root;
 }
 
-describe("parseRieignore (v1.1 anchoring)", () => {
+describe("parseRieignore (gitignore passthrough)", () => {
   test("skips blank lines and comments", () => {
     const result = parseRieignore("\n# a comment\n\n  \n");
     expect(result.patterns).toEqual([]);
     expect(result.diagnostics).toEqual([]);
   });
 
-  test("slash-less names match at any depth (gitignore slash rule)", () => {
-    expect(parseRieignore("vendor/\n").patterns).toEqual(["**/vendor/**"]);
-    expect(parseRieignore("vendor\n").patterns).toEqual(["**/vendor/**"]);
-  });
-
-  test("an internal or leading slash anchors to the declaring directory", () => {
-    expect(parseRieignore("/dist/\n").patterns).toEqual(["dist/**"]);
-    expect(parseRieignore("/README.md\n").patterns).toEqual(["README.md"]);
-    expect(parseRieignore("apps/web/.next/\n").patterns).toEqual(["apps/web/.next/**"]);
-    expect(parseRieignore("src/legacy/big.ts\n").patterns).toEqual(["src/legacy/big.ts"]);
-    expect(parseRieignore("generated/out/**\n").patterns).toEqual(["generated/out/**"]);
-    expect(parseRieignore("/generated/out/**\n").patterns).toEqual(["generated/out/**"]);
-  });
-
-  test("extension globs normalize to any-depth", () => {
-    expect(parseRieignore("*.gen.ts\n").patterns).toEqual(["**/*.gen.ts"]);
+  test("gitignore lines pass through verbatim", () => {
+    expect(parseRieignore("vendor/\n").patterns).toEqual(["vendor/"]);
+    expect(parseRieignore("vendor\n").patterns).toEqual(["vendor"]);
+    expect(parseRieignore("/dist/\n").patterns).toEqual(["/dist/"]);
+    expect(parseRieignore("apps/web/.next/\n").patterns).toEqual(["apps/web/.next/"]);
+    expect(parseRieignore("*.gen.ts\n").patterns).toEqual(["*.gen.ts"]);
     expect(parseRieignore("**/*.min.js\n").patterns).toEqual(["**/*.min.js"]);
-  });
-
-  test("explicit any-depth directory forms", () => {
     expect(parseRieignore("**/.next/**\n").patterns).toEqual(["**/.next/**"]);
-    expect(parseRieignore("**/.next/\n").patterns).toEqual(["**/.next/**"]);
   });
 
-  test("warns RIE1003 on unsupported lines and skips them", () => {
-    const result = parseRieignore("!keep.ts\nsrc/*.ts\nsrc/*/\n**/a/b/**\n**/*.x/**\nvendor/\n");
-    expect(result.patterns).toEqual(["**/vendor/**"]);
-    expect(result.diagnostics).toHaveLength(5);
+  test("negation and mid-path wildcards are now supported (field report I5)", () => {
+    const result = parseRieignore("!keep.ts\nsrc/*.ts\nsrc/*/\n**/a/b/**\n**/*.x/**\n");
+    expect(result.patterns).toEqual(["!keep.ts", "src/*.ts", "src/*/", "**/a/b/**", "**/*.x/**"]);
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  test("warns RIE1003 only on degenerate lines and skips them", () => {
+    const result = parseRieignore("/\n!\nvendor/\n");
+    expect(result.patterns).toEqual(["vendor/"]);
+    expect(result.diagnostics).toHaveLength(2);
     for (const diagnostic of result.diagnostics) {
       expect(diagnostic.code).toBe("RIE1003");
       expect(diagnostic.severity).toBe("warning");
       expect(diagnostic.file).toBe(".rieignore");
     }
-    // line numbers point at the offending lines
     expect(result.diagnostics[0]?.message).toContain(".rieignore:1");
     expect(result.diagnostics[1]?.message).toContain(".rieignore:2");
-    expect(result.diagnostics[2]?.message).toContain(".rieignore:3");
-    expect(result.diagnostics[3]?.message).toContain(".rieignore:4");
-    expect(result.diagnostics[4]?.message).toContain(".rieignore:5");
   });
 
   test("a source label stamps provenance into RIE1003 diagnostics", () => {
-    const result = parseRieignore("!nope\n", { sourceLabel: "../.rieignore" });
+    const result = parseRieignore("!\n", { sourceLabel: "../.rieignore" });
     expect(result.diagnostics[0]?.file).toBe("../.rieignore");
     expect(result.diagnostics[0]?.message).toContain("../.rieignore:1");
   });
@@ -105,9 +94,14 @@ describe("rebaseRieignorePatterns", () => {
     expect(result.patterns).toEqual(["**/.next/**", "**/*.gen.ts"]);
   });
 
-  test("anchored patterns inside the scan root are stripped to root-relative", () => {
+  test("anchored patterns inside the scan root are rebased to root-anchored", () => {
     const result = rebaseRieignorePatterns(["apps/web/generated/**", "apps/web/a.ts"], "apps/web");
-    expect(result.patterns).toEqual(["generated/**", "a.ts"]);
+    expect(result.patterns).toEqual(["/generated/**", "/a.ts"]);
+  });
+
+  test("negated anchored patterns keep their negation when rebased", () => {
+    const result = rebaseRieignorePatterns(["!apps/web/keep.ts"], "apps/web");
+    expect(result.patterns).toEqual(["!/keep.ts"]);
   });
 
   test("anchored patterns outside the scan root are dropped silently", () => {
@@ -152,10 +146,10 @@ describe("loadRieignore (multi-file)", () => {
     expect(result.sources).toEqual([]);
   });
 
-  test("reads and parses <root>/.rieignore with v1.1 anchoring", async () => {
+  test("reads and parses <root>/.rieignore verbatim", async () => {
     const root = await makeTree({ ".rieignore": "# gen output\n*.gen.ts\nvendor/\n" });
     const result = await loadRieignore(root);
-    expect(result.patterns).toEqual(["**/*.gen.ts", "**/vendor/**"]);
+    expect(result.patterns).toEqual(["*.gen.ts", "vendor/"]);
     expect(result.sources).toHaveLength(1);
     expect(result.sources[0]?.displayPath).toBe(".rieignore");
     expect(result.sources[0]?.patternCount).toBe(2);
@@ -164,7 +158,7 @@ describe("loadRieignore (multi-file)", () => {
   test("the cortex scenario: a root .rieignore applies when scanning a subdirectory", async () => {
     const root = await makeTree({ ".git/": "", ".rieignore": ".next/\n", "apps/web/": "" });
     const result = await loadRieignore(join(root, "apps", "web"));
-    expect(result.patterns).toContain("**/.next/**");
+    expect(result.patterns).toContain(".next/");
     expect(result.sources).toHaveLength(1);
     expect(result.sources[0]?.displayPath).toBe("../../.rieignore");
     expect(result.sources[0]?.sourcePath).toBe(join(root, ".rieignore"));
@@ -178,7 +172,7 @@ describe("loadRieignore (multi-file)", () => {
       "repo/apps/web/": "",
     });
     const result = await loadRieignore(join(outer, "repo", "apps", "web"));
-    expect(result.patterns).toEqual(["**/inner/**"]);
+    expect(result.patterns).toEqual(["inner/"]);
     expect(result.sources.map((s) => s.displayPath)).toEqual(["../../.rieignore"]);
   });
 
@@ -189,24 +183,40 @@ describe("loadRieignore (multi-file)", () => {
     expect(result.sources).toEqual([]);
   });
 
-  test("multiple levels union nearest-first with per-source provenance", async () => {
+  test("multiple levels union farthest-first (nearest rules win) with nearest-first provenance", async () => {
     const root = await makeTree({
       ".git/": "",
-      ".rieignore": "a/\n!bad\n",
+      ".rieignore": "a/\n!\n",
       "apps/.rieignore": "b/\n",
       "apps/web/.rieignore": "c/\n",
     });
     const result = await loadRieignore(join(root, "apps", "web"));
-    expect(result.patterns).toEqual(["**/c/**", "**/b/**", "**/a/**"]);
+    // farthest-first accumulation: gitignore is last-rule-wins, so the
+    // nearest file's patterns land last and take precedence
+    expect(result.patterns).toEqual(["a/", "b/", "c/"]);
     expect(result.sources.map((s) => s.displayPath)).toEqual([
       ".rieignore",
       "../.rieignore",
       "../../.rieignore",
     ]);
-    // RIE1003 provenance names the declaring file
+    // RIE1003 provenance names the declaring file (degenerate "!" line)
     const bad = result.diagnostics.find((d) => d.code === "RIE1003");
     expect(bad?.file).toBe("../../.rieignore");
     expect(bad?.message).toContain("../../.rieignore:2");
+  });
+
+  test("a nearer negation overrides an ancestor exclude end-to-end", async () => {
+    const root = await makeTree({
+      ".git/": "",
+      ".rieignore": "keep/\n",
+      "apps/web/.rieignore": "!keep/\n",
+      "apps/web/keep/a.ts": "export const kept = 1;\n",
+    });
+    const { graph } = await runScan({
+      path: join(root, "apps", "web"),
+      languages: defaultLanguages,
+    });
+    expect(graph.nodes.map((n) => n.id)).toContain("file:keep/a.ts");
   });
 
   test("an ancestor pattern covering the scan root becomes an RIE1006 info", async () => {
@@ -251,9 +261,9 @@ describe("runScan honors .rieignore", () => {
     expect(ids).not.toContain("file:src/b.gen.ts");
   });
 
-  test("unsupported lines surface as RIE1003 warnings in the run report", async () => {
+  test("degenerate lines surface as RIE1003 warnings in the run report", async () => {
     const root = await makeRepo();
-    await writeFile(join(root, ".rieignore"), "!nope.ts\n", "utf8");
+    await writeFile(join(root, ".rieignore"), "!\n*.gen.ts\n", "utf8");
     const { report } = await runScan({ path: root, languages: defaultLanguages });
     expect(report.diagnostics.some((d) => d.code === "RIE1003")).toBe(true);
   });

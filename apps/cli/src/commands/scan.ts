@@ -8,10 +8,10 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { EXIT_CODES } from "@ri-engine/rie-contracts";
-import { runScan } from "@ri-engine/rie-core";
+import { acquireRieLock, runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
-import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
+import { backupBeforeDestructiveOpen, graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";
 import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
 
@@ -54,16 +54,24 @@ export async function runScanCommand(args: string[]): Promise<number> {
   const enable = loaded.config.languages?.enable;
   const languages = enable ? ALL_LANGUAGES.filter((l) => enable.includes(l.id)) : ALL_LANGUAGES;
   const exclude = loaded.config.discovery?.exclude;
+  const respectGitignore = loaded.config.discovery?.respectGitignore;
 
   // only persist when the target exists — opening the store would otherwise
   // create the missing directory as a side effect
   let store: SqliteGraphStore | undefined;
+  let releaseLock: (() => Promise<void>) | undefined;
+  let targetExists = true;
   try {
     await access(targetPath);
+  } catch {
+    targetExists = false; // runScan reports RIE1001
+  }
+  if (targetExists) {
+    // single-writer guard (field report I8) — RieLockError surfaces friendly
+    releaseLock = await acquireRieLock(join(targetPath, ".rie"), "scan");
+    await backupBeforeDestructiveOpen(targetPath); // I15: schema rebuilds drop data
     store = new SqliteGraphStore();
     await store.open({ path: graphDbPath(targetPath) });
-  } catch {
-    store = undefined;
   }
 
   try {
@@ -71,6 +79,7 @@ export async function runScanCommand(args: string[]): Promise<number> {
       path: targetPath,
       languages,
       ...(exclude !== undefined ? { exclude } : {}),
+      ...(respectGitignore !== undefined ? { respectGitignore } : {}),
       ...(store !== undefined ? { store } : {}),
       ...(store !== undefined && !noCache ? { cacheDir: join(targetPath, ".rie", "cache") } : {}),
       ...(force ? { force: true } : {}),
@@ -84,6 +93,12 @@ export async function runScanCommand(args: string[]): Promise<number> {
         `rie scan: ${status} — ${report.graph.nodes} nodes, ${report.graph.edges} edges ` +
           `(${report.files.discovered} files, ${report.files.parsed} parsed) (${targetPath})\n`,
       );
+      if (report.prunedFiles > 0) {
+        process.stdout.write(
+          `  pruned ${report.prunedNodes.toLocaleString("en-US")} nodes across ` +
+            `${report.prunedFiles.toLocaleString("en-US")} files (deleted or newly ignored)\n`,
+        );
+      }
       if (showStats) {
         process.stdout.write(`  hash: ${report.graph.hash}\n`);
         process.stdout.write(`  graph: ${graphDbPath(targetPath)}\n`);
@@ -107,5 +122,6 @@ export async function runScanCommand(args: string[]): Promise<number> {
     return EXIT_CODES.success;
   } finally {
     await store?.close();
+    await releaseLock?.();
   }
 }

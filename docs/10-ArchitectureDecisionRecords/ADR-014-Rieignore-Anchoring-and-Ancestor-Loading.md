@@ -27,3 +27,17 @@ First real-world dogfooding (cortex-sandbox, `09-Implementation/DogfoodingReport
 - **Hint-only diagnostics** (no ancestor loading): surfaces the mistake but still requires one `.rieignore` per scanned directory in a monorepo.
 - **Full gitignore engine** (negation, `?`/`[...]`, re-anchoring per nested file below the root): far more surface than the observed need; revisit on evidence.
 - **Downward/nested `.rieignore` loading** (files below the scan root): deferred — different mental model (per-package ignores) and no dogfooding signal yet.
+
+---
+
+## Superseded matcher (2026-07-15, field report I5)
+
+The v1.1 four-form pattern matcher described above is superseded: `.rieignore`
+now carries **full gitignore semantics** (negation, mid-path wildcards,
+dir-only trailing-slash patterns) via the `ignore` package, `.gitignore`
+files are honored by default (`discovery.respectGitignore=false` to opt out),
+and the default exclusion set gained `out/`, `build/`, `graphify-out/`,
+`.cache/`, and `*.tsbuildinfo` — safe now that `!pattern` re-includes exist.
+Ancestor loading, the `.git` boundary, and rebasing survive unchanged, but
+patterns accumulate **farthest-first** so the nearest file's rules win under
+gitignore's last-rule-wins. RIE1003 is reserved for degenerate lines only.

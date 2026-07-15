@@ -14,6 +14,7 @@ import {
   type Edge,
   type FileFacts,
   GRAPH_SCHEMA_VERSION,
+  type GraphDelta,
   type GraphStore,
   type LanguageAnalyzer,
   type LanguageDescriptor,
@@ -25,6 +26,7 @@ import { FACTS_STAGE_VERSION, FactsCache, factsKeyOf } from "../pipeline/cache.j
 import { classifyFile, detectLanguage } from "../pipeline/classification.js";
 import { diffGraphs, dumpStoreGraph, incrementalDelta } from "../pipeline/diff.js";
 import { discoverFiles, EXCLUDED_DIRS } from "../pipeline/discovery.js";
+import { createProgress } from "../pipeline/progress.js";
 import { linkImports } from "../pipeline/link.js";
 import { linkPackages, type ManifestInfo } from "../pipeline/packages.js";
 import { mapWithConcurrency } from "../pipeline/pool.js";
@@ -50,13 +52,17 @@ export interface ScanOptions {
   cacheDir?: string;
   /** ignore cached facts (cold rebuild) while still refreshing the cache */
   force?: boolean;
-  /** discovery exclude patterns (dir prefixes, extension globs, exact paths) — analysis-affecting, in the cache key; .rieignore patterns are merged in additively */
+  /** discovery exclude patterns (gitignore syntax) — analysis-affecting, in the cache key; .rieignore patterns are merged in additively */
   exclude?: string[];
+  /** honor .gitignore files during discovery (default true — field report I5) */
+  respectGitignore?: boolean;
 }
 
 export interface ScanResult {
   graph: { nodes: Node[]; edges: Edge[] };
   report: RunReport;
+  /** merged excludes actually applied (.rieignore ∪ config ∪ collected .gitignore) — watcher filter parity */
+  effectiveExclude: string[];
 }
 
 const ENGINE_VERSION = "0.0.0";
@@ -134,6 +140,9 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   let edges: Edge[] = [];
   let discovered = 0;
   let parsed = 0;
+  let effectiveExclude: string[] = [];
+  let prunedFiles = 0;
+  let prunedNodes = 0;
   let analyzed = 0;
   let incremental = false;
   let reanalyzed: string[] = [];
@@ -156,12 +165,18 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     const rieignore = await loadRieignore(options.path);
     diagnostics.push(...rieignore.diagnostics);
     const exclude = [...rieignore.patterns, ...(options.exclude ?? [])];
+    effectiveExclude = exclude;
 
     // ① discovery
     let stageStart = performance.now();
-    const discovery = await discoverFiles(options.path, exclude);
+    const discovery = await discoverFiles(options.path, exclude, {
+      ...(options.respectGitignore !== undefined
+        ? { respectGitignore: options.respectGitignore }
+        : {}),
+    });
     diagnostics.push(...discovery.diagnostics);
     discovered = discovery.files.length;
+    effectiveExclude = [...exclude, ...discovery.gitignorePatterns];
     timingsMs.discovery = performance.now() - stageStart;
 
     // matched-nothing feedback (RIE1005): a consulted .rieignore whose
@@ -172,16 +187,15 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       if (source.patternCount === 0) continue;
       let excludedCount = 0;
       let coveredByDefaults = false;
+      let allNegations = true;
       for (const pattern of source.patterns) {
         excludedCount += discovery.excludedByPattern.get(pattern) ?? 0;
-        if (
-          pattern.startsWith("**/") &&
-          pattern.endsWith("/**") &&
-          EXCLUDED_DIRS.has(pattern.slice(3, -3))
-        ) {
-          coveredByDefaults = true;
-        }
+        if (!pattern.startsWith("!")) allNegations = false;
+        // a pattern naming an already-default-excluded dir counts as satisfied
+        const bare = pattern.replace(/^(\*\*\/|\/)/, "").replace(/(\/\*\*|\/)$/, "");
+        if (EXCLUDED_DIRS.has(bare)) coveredByDefaults = true;
       }
+      if (allNegations) continue; // re-include-only files legitimately exclude nothing
       if (excludedCount === 0 && !coveredByDefaults) {
         diagnostics.push({
           code: "RIE1005",
@@ -225,6 +239,8 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       FACTS_STAGE_VERSION,
       languages.map((l) => `${l.id}@${l.grammarVersion}`).sort(),
       [...exclude].sort(),
+      // .gitignore is analysis-affecting too: an ignore edit must invalidate
+      [...discovery.gitignorePatterns].sort(),
       hashTsconfigIndex(tsconfigIndex),
     ]);
     const cache = options.cacheDir
@@ -237,10 +253,13 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       fromCache?: boolean;
       factsKey?: string;
     };
+    // long-scan feedback (field report I7): silent under 2s, then a live line
+    const progress = createProgress({ label: "scanning", total: discovery.files.length });
     const buildFiles = await mapWithConcurrency(
       discovery.files,
       options.concurrency ?? DEFAULT_CONCURRENCY,
       async (file): Promise<AnalyzedFile> => {
+        progress.tick();
         const kind = classifyFile(file.path, languages);
         const language = kind === "source" ? detectLanguage(file.path, languages) : undefined;
         if (!language) return { ...file, kind };
@@ -281,6 +300,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
         }
       },
     );
+    progress.done();
     // per-file diagnostics merged in deterministic (sorted-path) order,
     // regardless of analysis completion order
     const factsByPath = new Map<string, FileFacts>();
@@ -306,8 +326,11 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     // ⑦ cross-file linking: modules (relative + tsconfig aliases), packages,
     // then symbol-level semantics
     stageStart = performance.now();
-    const linked = linkImports(factsByPath, languages, (importer) =>
-      aliasesForPath(tsconfigIndex, importer),
+    const linked = linkImports(
+      factsByPath,
+      languages,
+      (importer) => aliasesForPath(tsconfigIndex, importer),
+      new Set(discovery.files.map((f) => f.path)),
     );
     diagnostics.push(...linked.diagnostics);
     const manifests = await readManifests(options.path, buildFiles);
@@ -341,13 +364,19 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       const unchangedFiles = new Set(
         buildFiles.filter((f) => f.facts !== undefined && f.fromCache === true).map((f) => f.path),
       );
+      let delta: GraphDelta;
       if (incremental && unchangedFiles.size > 0 && options.store.dumpIds) {
         const oldIds = await options.store.dumpIds();
-        await options.store.applyDelta(incrementalDelta({ nodes, edges }, oldIds, unchangedFiles));
+        delta = incrementalDelta({ nodes, edges }, oldIds, unchangedFiles);
       } else {
         const previous = await dumpStoreGraph(options.store);
-        await options.store.applyDelta(diffGraphs(previous, { nodes, edges }));
+        delta = diffGraphs(previous, { nodes, edges });
       }
+      await options.store.applyDelta(delta);
+      // prune visibility (field report I6): deletions are files that vanished
+      // or became ignored — surface counts so rule changes are never silent
+      prunedNodes = delta.deleteNodeIds.length;
+      prunedFiles = delta.deleteNodeIds.filter((id) => id.startsWith("file:")).length;
       timingsMs.persist = performance.now() - stageStart;
     }
 
@@ -382,11 +411,13 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       skipped: discovered - analyzed,
       ...(incremental ? { changed: parsed, reanalyzed } : {}),
     },
+    prunedFiles,
+    prunedNodes,
     timingsMs,
     diagnostics,
     engineVersion: ENGINE_VERSION,
     incremental,
   };
 
-  return { graph: { nodes, edges }, report };
+  return { graph: { nodes, edges }, report, effectiveExclude };
 }

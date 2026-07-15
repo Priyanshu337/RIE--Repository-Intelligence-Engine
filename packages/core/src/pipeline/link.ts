@@ -46,6 +46,9 @@ export function linkImports(
   factsByPath: ReadonlyMap<string, FileFacts>,
   languages: LanguageDescriptor[],
   aliasesFor?: (importerPath: string) => PathAliases | undefined,
+  /** every discovered file path — asset imports (css, svg, …) resolve to
+   * these silently instead of flagging RIE1401/RIE1402 (field report I14) */
+  knownFiles?: ReadonlySet<string>,
 ): LinkResult {
   const extensions = languages.flatMap((l) => l.extensions);
   const resolved: ResolvedImport[] = [];
@@ -77,9 +80,20 @@ export function linkImports(
       if (!isRelative(site.specifier)) {
         // non-relative: tsconfig aliases may still map it onto a module;
         // otherwise it's a package import, linked separately (packages.ts)
-        const aliasTarget = resolveAlias(site.specifier, aliases)
-          .flatMap((aliasBase) => candidatesFor(aliasBase, extensions))
-          .find((c) => factsByPath.has(c));
+        const aliasCandidates = resolveAlias(site.specifier, aliases).flatMap((aliasBase) =>
+          candidatesFor(aliasBase, extensions),
+        );
+        const aliasTarget = aliasCandidates.find((c) => factsByPath.has(c));
+        if (aliasTarget === undefined) {
+          // aliased asset import ("@/app/globals.css"): the file exists but
+          // isn't an analyzed module — resolved for suppression, no edge
+          const assetTarget = resolveAlias(site.specifier, aliases).find((c) =>
+            knownFiles?.has(c),
+          );
+          if (assetTarget !== undefined) {
+            resolvedSpecifiers.add(JSON.stringify([importerPath, site.specifier]));
+          }
+        }
         if (aliasTarget !== undefined) {
           resolvedSpecifiers.add(JSON.stringify([importerPath, site.specifier]));
           const key = JSON.stringify([importerPath, aliasTarget]);
@@ -98,6 +112,9 @@ export function linkImports(
       const base = posix.normalize(posix.join(posix.dirname(importerPath), site.specifier));
       const target = candidatesFor(base, extensions).find((c) => factsByPath.has(c));
       if (target === undefined) {
+        // relative asset import ("./styles.css"): a known file that isn't an
+        // analyzed module is fine — no edge, but no false warning either
+        if (knownFiles?.has(base) === true) continue;
         diagnostics.push({
           code: "RIE1401",
           severity: "warning",

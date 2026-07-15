@@ -25,7 +25,7 @@ describe("isExcludedPath", () => {
     [".DS_Store", true], // EXCLUDED_FILES
     ["src/.DS_Store", true],
     ["vendor/lib.js", true], // exclude pattern: subtree
-    ["vendor", true], // subtree root itself
+    ["vendor", false], // gitignore: "vendor/**" matches contents, not a file named vendor
     ["src/x.gen.ts", true], // exclude pattern: extension
     ["src/legacy/big.ts", true], // exclude pattern: exact
     ["src/legacy/small.ts", false],
@@ -48,18 +48,28 @@ describe("isExcludedPath", () => {
     ["src/.nextish/x.ts", false],
     ["convention/x.ts", false],
     [".NEXT/x.js", false],
-    // deliberately NOT defaults — common real-source names (use config exclude or .rieignore)
-    ["out/x.js", false],
-    ["build/x.js", false],
-    // **/name/** — any-depth segment form (v1.1), incl. root level and basename
+    // defaults since field report I5 — negation (`!out/`) is the escape hatch
+    ["out/x.js", true],
+    ["build/x.js", true],
+    ["graphify-out/data.json", true],
+    [".cache/x", true],
+    ["a/b/tsconfig.tsbuildinfo", true],
+    // **/name/** — any-depth segment form, gitignore semantics
     ["generated/x.ts", true],
     ["a/b/generated/x.ts", true],
-    ["a/generated", true],
+    ["a/generated", false], // gitignore: **/generated/** needs content below the segment
     ["regenerated/x.ts", false],
     ["a/generatedx/y.ts", false],
     ["a/Generated/x.ts", false],
   ])("%s → excluded=%s", (rel, expected) => {
     expect(isExcludedPath(rel, exclude)).toBe(expected);
+  });
+
+  test("negation re-includes work through the shared predicate (v2)", () => {
+    const withNegation = ["*.gen.ts", "!src/api.gen.ts"];
+    expect(isExcludedPath("src/other.gen.ts", withNegation)).toBe(true);
+    expect(isExcludedPath("src/api.gen.ts", withNegation)).toBe(false);
+    expect(isExcludedPath("out/x.js", ["!out/"])).toBe(false); // default re-included
   });
 
   test("no patterns: only built-in dir/file excludes apply", () => {

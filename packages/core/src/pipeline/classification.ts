@@ -49,14 +49,12 @@ export function classifyFile(path: string, languages: LanguageDescriptor[]): Fil
   const base = baseOf(path);
   const ext = extOf(path);
 
-  if (
-    CONFIG_NAMES.has(base) ||
-    base.startsWith(".env") ||
-    base.endsWith(".config.js") ||
-    base.endsWith(".config.ts")
-  ) {
+  if (CONFIG_NAMES.has(base) || base.startsWith(".env")) {
     return "config";
   }
+  // *.config.ts / *.config.js are real analyzable code — classifying them as
+  // config made framework convention files (sentry.client.config.ts,
+  // next.config.ts) unresolvable import targets (field report I14, RIE1401)
   if (detectLanguage(path, languages)) return "source";
   if (DOC_EXTS.has(ext) || base.startsWith("LICENSE") || base.startsWith("README")) return "doc";
   if (CONFIG_EXTS.has(ext)) return "config";

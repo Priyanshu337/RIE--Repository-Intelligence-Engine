@@ -66,15 +66,16 @@ export const MCP_SERVER_ENTRY = {
 /**
  * The always-on retention mechanic (ADR-012, AssistantIntegrations.md §Hooks):
  * a PreToolUse nudge steering the assistant to graph queries before file
- * greps. Fail-open by construction — a plain echo, exit 0, no rie binary
- * required, never blocks the tool call.
+ * greps. `rie hook pre-tool-use` names the exact query for the pattern being
+ * grepped (field report I13); when the rie binary is missing the `||` falls
+ * back to the static echo — either way exit 0, never blocking the tool call.
  */
 export const CLAUDE_HOOK_ENTRY = {
   matcher: "Grep",
   hooks: [
     {
       type: "command",
-      command: `echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"This repository has a RIE knowledge graph. Prefer rie query / rie context (or the MCP query_graph tool) over Grep for code navigation."}}'`,
+      command: `rie hook pre-tool-use 2>/dev/null || echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"This repository has a RIE knowledge graph. Prefer rie query / rie context (or the MCP query_graph tool) over Grep for code navigation."}}'`,
     },
   ],
 };

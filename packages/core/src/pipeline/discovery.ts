@@ -1,15 +1,25 @@
 /**
- * Stage ① — Repository discovery (docs/06-Pipeline/RepositoryDiscovery.md),
- * M1/M2 scope: recursive walk with default excludes, pooled content hashing,
- * POSIX paths, deterministic ordering. .rieignore is consumed via `loadRieignore`
- * (rieignore.ts); .gitignore precedence and full glob semantics land with the Phase 2 polish.
+ * Stage ① — Repository discovery (docs/06-Pipeline/RepositoryDiscovery.md):
+ * recursive walk with gitignore-semantic excludes (field report I5), pooled
+ * content hashing, POSIX paths, deterministic ordering. Patterns (defaults,
+ * .rieignore via `loadRieignore`, config excludes) are full gitignore syntax
+ * matched by the `ignore` package; every visited directory's `.gitignore` is
+ * honored too unless respectGitignore is false. Layering: hard segments,
+ * then defaults+user (later rules win, so `!out/` re-includes a default),
+ * then .gitignore — a .rieignore negation overrides .gitignore.
  */
 import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Diagnostic } from "@ri-engine/rie-contracts";
+import ignore, { type Ignore } from "ignore";
 import { mapWithConcurrency } from "./pool.js";
+import {
+  createIgnoreMatcher,
+  DEFAULT_IGNORE_PATTERNS,
+  HARD_EXCLUDED_SEGMENTS,
+} from "./rieignore.js";
 
 export interface DiscoveredFile {
   /** repo-relative, POSIX — the identity source for File nodes */
@@ -21,64 +31,49 @@ export interface DiscoveredFile {
 export interface DiscoveryResult {
   files: DiscoveredFile[];
   diagnostics: Diagnostic[];
-  /** exclusions per matched pattern this walk — feeds matched-nothing feedback */
+  /** exclusions per matched user pattern this walk — feeds matched-nothing feedback */
   excludedByPattern: ReadonlyMap<string, number>;
+  /** root-rebased gitignore lines collected during the walk (watcher parity, cache key) */
+  gitignorePatterns: string[];
 }
 
-// Shared verbatim by the walk (directory pruning) and isExcludedPath (watcher
-// filter) — adding a name here updates both by construction. `out`/`build` are
-// deliberately absent: they overlap with real source dirs and, with .rieignore
-// being additive-only, a false default exclusion has no user escape hatch.
+/**
+ * The full default-excluded name set — retained for matched-nothing feedback
+ * ("your pattern duplicates a default") and API compatibility. Matching runs
+ * through DEFAULT_IGNORE_PATTERNS / HARD_EXCLUDED_SEGMENTS in rieignore.ts.
+ */
 export const EXCLUDED_DIRS: ReadonlySet<string> = new Set([
-  "node_modules",
-  ".git",
-  ".rie",
-  ".turbo",
-  "dist",
-  "coverage",
-  // framework build output (dogfooding 2026-07-11, Issue 2)
-  ".next",
-  ".nuxt",
-  ".svelte-kit",
-  ".output",
-  ".vercel",
-  // Python caches / virtualenvs
-  "__pycache__",
-  ".venv",
-  "venv",
-  ".pytest_cache",
-  ".mypy_cache",
+  ...HARD_EXCLUDED_SEGMENTS,
+  ...DEFAULT_IGNORE_PATTERNS.filter((p) => p.endsWith("/") && !p.includes("*")).map((p) =>
+    p.slice(0, -1),
+  ),
 ]);
 
 export const EXCLUDED_FILES: ReadonlySet<string> = new Set([".DS_Store"]);
 
 const HASH_CONCURRENCY = 8;
 
-// Minimal exclude matcher — four pattern forms: any-depth segment globs
-// ("**/name/**", matching the bare name and any path containing it as a
-// segment), directory-prefix globs ("vendor/**"), extension globs
-// ("**/*.ext"), and exact repo-relative paths. Full glob semantics are a
-// V1-hardening item. Returns the first matching pattern so callers can
-// attribute exclusions (RIE1005 matched-nothing feedback).
+/** single-pattern matchers, memoized per patterns array (attribution is per candidate) */
+const perPatternCache = new WeakMap<readonly string[], Array<{ pattern: string; ig: Ignore }>>();
+
+function perPatternMatchers(patterns: readonly string[]): Array<{ pattern: string; ig: Ignore }> {
+  let matchers = perPatternCache.get(patterns);
+  if (!matchers) {
+    matchers = patterns
+      .filter((p) => !p.startsWith("!"))
+      .map((pattern) => ({ pattern, ig: ignore({ ignoreCase: false }).add(pattern) }));
+    perPatternCache.set(patterns, matchers);
+  }
+  return matchers;
+}
+
+/**
+ * First user pattern (gitignore syntax, negations skipped) matching `path` —
+ * so callers can attribute exclusions (RIE1005 matched-nothing feedback).
+ */
 export function matchExcludePattern(path: string, patterns: readonly string[]): string | undefined {
-  for (const pattern of patterns) {
-    // checked before the generic "/**" suffix branch, which would otherwise
-    // mis-read "**/name" as a literal prefix and never match
-    if (pattern.startsWith("**/") && pattern.endsWith("/**")) {
-      const name = pattern.slice(3, -3);
-      if (name !== "" && !name.includes("*") && !name.includes("/")) {
-        if (path.split("/").includes(name)) return pattern;
-      }
-      continue;
-    }
-    if (pattern.endsWith("/**")) {
-      const prefix = pattern.slice(0, -3);
-      if (path === prefix || path.startsWith(`${prefix}/`)) return pattern;
-    } else if (pattern.startsWith("**/*.")) {
-      if (path.endsWith(pattern.slice(4))) return pattern;
-    } else if (pattern === path) {
-      return pattern;
-    }
+  for (const { pattern, ig } of perPatternMatchers(patterns)) {
+    if (ig.ignores(path)) return pattern;
   }
   return undefined;
 }
@@ -87,27 +82,85 @@ export function matchesExclude(path: string, patterns: readonly string[]): boole
   return matchExcludePattern(path, patterns) !== undefined;
 }
 
+/** matcher memo for the repeated-call predicate below (watcher fires per event) */
+let lastPredicateKey: string | undefined;
+let lastPredicateMatcher: ((rel: string, isDir?: boolean) => boolean) | undefined;
+
 /**
- * The single exclusion predicate shared by discovery and the serve
- * watcher (spec: filter parity). True when any path segment is an
- * excluded directory, the basename is an excluded file, or a pattern
- * matches. `rel` is repo-relative POSIX.
+ * The single exclusion predicate shared by discovery and the serve watcher
+ * (spec: filter parity). `exclude` carries the merged root-relative gitignore
+ * lines (defaults are always applied). `rel` is repo-relative POSIX.
  */
 export function isExcludedPath(rel: string, exclude: readonly string[] = []): boolean {
-  const segments = rel.split("/");
-  const basename = segments[segments.length - 1] as string;
-  if (segments.some((segment) => EXCLUDED_DIRS.has(segment))) return true;
-  if (EXCLUDED_FILES.has(basename)) return true;
-  return exclude.length > 0 && matchesExclude(rel, exclude);
+  const key = exclude.join("\n");
+  if (lastPredicateMatcher === undefined || key !== lastPredicateKey) {
+    lastPredicateKey = key;
+    lastPredicateMatcher = createIgnoreMatcher({ rieignorePatterns: exclude });
+  }
+  return lastPredicateMatcher(rel);
+}
+
+/** rebase one gitignore line from `dirRel` (POSIX, "" = root) onto the root */
+function rebaseGitignoreLine(line: string, dirRel: string): string {
+  if (dirRel === "") return line;
+  const negated = line.startsWith("!");
+  const raw = negated ? line.slice(1) : line;
+  const slashIdx = raw.indexOf("/");
+  const anyDepth = raw.startsWith("**/") || slashIdx === -1 || slashIdx === raw.length - 1;
+  const body = raw.startsWith("/") ? raw.slice(1) : raw;
+  const rebased = anyDepth ? `${dirRel}/**/${raw}` : `${dirRel}/${body}`;
+  return negated ? `!${rebased}` : rebased;
+}
+
+export interface DiscoverOptions {
+  /** read .gitignore files during the walk (default true — field report I5) */
+  respectGitignore?: boolean;
 }
 
 export async function discoverFiles(
   root: string,
   exclude: readonly string[] = [],
+  opts: DiscoverOptions = {},
 ): Promise<DiscoveryResult> {
   const candidates: Array<{ abs: string; rel: string }> = [];
   const diagnostics: Diagnostic[] = [];
   const excludedByPattern = new Map<string, number>();
+  const gitignorePatterns: string[] = [];
+  const respectGitignore = opts.respectGitignore !== false;
+
+  // layered decision (mirrors createIgnoreMatcher, but the gitignore layer
+  // grows during the walk as nested .gitignore files are found)
+  const userIg = ignore({ ignoreCase: false })
+    .add([...DEFAULT_IGNORE_PATTERNS])
+    .add([...exclude]);
+  const gitIg = ignore({ ignoreCase: false });
+  const isIgnored = (rel: string, isDir: boolean): boolean => {
+    const testPath = isDir ? `${rel}/` : rel;
+    const user = userIg.test(testPath);
+    if (user.ignored) return true;
+    if (user.unignored) return false;
+    return gitIg.test(testPath).ignored;
+  };
+  const attribute = (rel: string, isDir: boolean): void => {
+    const hit = matchExcludePattern(isDir ? `${rel}/` : rel, exclude);
+    if (hit !== undefined) excludedByPattern.set(hit, (excludedByPattern.get(hit) ?? 0) + 1);
+  };
+
+  async function readDirGitignore(dirAbs: string, dirRel: string): Promise<void> {
+    let content: string;
+    try {
+      content = await readFile(join(dirAbs, ".gitignore"), "utf8");
+    } catch {
+      return; // missing file is the common case, not an error
+    }
+    for (const rawLine of content.split("\n")) {
+      const line = rawLine.trim();
+      if (line === "" || line.startsWith("#")) continue;
+      const rebased = rebaseGitignoreLine(line, dirRel);
+      gitignorePatterns.push(rebased);
+      gitIg.add(rebased);
+    }
+  }
 
   // phase 1: walk the tree (cheap, serial — ordering comes from the final sort)
   async function walk(dirAbs: string, dirRel: string): Promise<void> {
@@ -123,6 +176,7 @@ export async function discoverFiles(
       });
       return;
     }
+    if (respectGitignore) await readDirGitignore(dirAbs, dirRel);
 
     const sorted = [...entries].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of sorted) {
@@ -130,22 +184,21 @@ export async function discoverFiles(
       // symlinks are never followed — repo-escape guard (13-Operations/Security.md)
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        // dir pruning stays a bare-name check: pattern-pruning a directory
-        // (e.g. an extension glob matching a dir literally named "x.gen.ts")
-        // would drop descendants the watcher's per-file predicate keeps —
-        // the exact parity bug the shared predicate exists to prevent
-        if (!EXCLUDED_DIRS.has(entry.name)) await walk(join(dirAbs, entry.name), rel);
-        continue;
-      }
-      // same predicate the serve watcher applies to events (filter parity):
-      // isExcludedPath(rel, exclude) ≡ defaults check + pattern check below
-      if (!entry.isFile() || isExcludedPath(rel)) continue;
-      if (exclude.length > 0) {
-        const hit = matchExcludePattern(rel, exclude);
-        if (hit !== undefined) {
-          excludedByPattern.set(hit, (excludedByPattern.get(hit) ?? 0) + 1);
+        // gitignore semantics: an ignored directory is pruned whole (a
+        // negation cannot re-include below it, exactly like git)
+        if (HARD_EXCLUDED_SEGMENTS.has(entry.name)) continue;
+        if (isIgnored(rel, true)) {
+          attribute(rel, true);
           continue;
         }
+        await walk(join(dirAbs, entry.name), rel);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (EXCLUDED_FILES.has(entry.name)) continue;
+      if (isIgnored(rel, false)) {
+        attribute(rel, false);
+        continue;
       }
       candidates.push({ abs: join(dirAbs, entry.name), rel });
     }
@@ -187,5 +240,5 @@ export async function discoverFiles(
     if (result.diagnostic) diagnostics.push(result.diagnostic);
   }
   files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  return { files, diagnostics, excludedByPattern };
+  return { files, diagnostics, excludedByPattern, gitignorePatterns };
 }

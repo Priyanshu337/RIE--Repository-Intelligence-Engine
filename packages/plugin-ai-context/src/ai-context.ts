@@ -93,8 +93,41 @@ async function collectFirst(iter: AsyncIterable<Node>, limit: number): Promise<N
   return nodes;
 }
 
+const STOPWORDS = new Set([
+  "how", "are", "is", "the", "a", "an", "to", "of", "in", "for", "on", "with",
+  "what", "where", "when", "why", "does", "do", "can", "i", "my", "our",
+  "this", "that", "and", "or", "not", "was", "were", "will", "would", "should",
+  "could", "did", "has", "have", "had", "been", "being", "its", "their", "get",
+  "gets", "from", "into", "about", "after", "before", "between", "through",
+]);
+
+/**
+ * Meaningful search terms from a natural-language question (field report
+ * I16): lowercase, split on non-alphanumerics, drop stopwords and <3-char
+ * tokens, crude singularization (messages → message), dedupe in order.
+ */
+export function extractQueryTerms(question: string): string[] {
+  const seen = new Set<string>();
+  const terms: string[] = [];
+  for (const raw of question.toLowerCase().split(/[^a-z0-9]+/)) {
+    if (raw.length < 3 || STOPWORDS.has(raw)) continue;
+    const term = raw.length > 3 && raw.endsWith("s") ? raw.slice(0, -1) : raw;
+    if (!seen.has(term)) {
+      seen.add(term);
+      terms.push(term);
+    }
+  }
+  return terms;
+}
+
+interface SeedResolution {
+  seeds: string[];
+  /** present when the per-term fallback produced the seeds (drives RIE3102) */
+  termSeeding?: { matchedTerms: string[]; totalTerms: number };
+}
+
 /** focus entries resolve as symbol qname → symbol name → module/file path */
-async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<string[]> {
+async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<SeedResolution> {
   const seeds = new Set<string>();
 
   for (const entry of args.focus ?? []) {
@@ -121,7 +154,35 @@ async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<str
     }
   }
 
-  return [...seeds].sort();
+  // NL fallback (field report I16): a conversational question rarely matches
+  // as one FTS phrase — search its meaningful terms individually and score
+  // nodes by how many DISTINCT terms hit them, so term coverage beats raw
+  // popularity (a generic high-degree hub that matched once loses to a
+  // symbol that matched "campaign" AND "send").
+  if (seeds.size === 0 && args.for !== undefined && (args.focus ?? []).length === 0) {
+    const terms = extractQueryTerms(args.for);
+    const scores = new Map<string, number>();
+    const matchedTerms: string[] = [];
+    for (const term of terms) {
+      const nodes = (await collectFirst(query.search(term, { limit: 8 }), 8)).filter(
+        (node) => node.label === "Symbol" || node.label === "Module",
+      );
+      if (nodes.length > 0) matchedTerms.push(term);
+      for (const node of nodes) scores.set(node.id, (scores.get(node.id) ?? 0) + 1);
+    }
+    const top = [...scores.entries()]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .slice(0, 6);
+    for (const [id] of top) seeds.add(id);
+    if (top.length > 0) {
+      return {
+        seeds: [...seeds].sort(),
+        termSeeding: { matchedTerms, totalTerms: terms.length },
+      };
+    }
+  }
+
+  return { seeds: [...seeds].sort() };
 }
 
 function displayName(node: Node | undefined, id: string): string {
@@ -220,7 +281,16 @@ export const aiContextPlugin: RiePlugin = {
 
   async generate(query: GraphQuery, ctx: RunContext): Promise<Output> {
     const args = parseArgs(ctx.args);
-    const seeds = await resolveSeeds(query, args);
+    const { seeds, termSeeding } = await resolveSeeds(query, args);
+    if (termSeeding !== undefined) {
+      ctx.diagnostics.push({
+        code: "RIE3102",
+        severity: "info",
+        message:
+          `ai-context: seeded from terms: ${termSeeding.matchedTerms.join(", ")} ` +
+          `(${termSeeding.matchedTerms.length} of ${termSeeding.totalTerms} question terms matched)`,
+      });
+    }
 
     const bundle: Bundle = {
       schema: "ai-context/v1",

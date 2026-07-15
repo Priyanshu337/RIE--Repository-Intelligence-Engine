@@ -1,20 +1,21 @@
 /**
- * .rieignore v1.1 (docs/06-Pipeline/RepositoryDiscovery.md §.rieignore,
- * ADR-014-Rieignore-Anchoring-and-Ancestor-Loading). Anchoring follows
- * gitignore's slash rule: a line containing "/" anywhere except the final
- * character is anchored to its declaring file's directory (a leading "/"
- * anchors and is stripped); slash-less lines match at ANY depth below it.
- * Every `<dir>/.rieignore` from the scan root up to and including the
- * nearest ancestor containing a `.git` entry (dir or file) is consulted,
- * depth-capped; without a `.git` boundary only the scan root's own file is
- * read. Ancestor patterns are rebased onto the scan root — anchored
- * patterns outside it are dropped (one info when a pattern would cover the
- * entire root). Negation and mid-path wildcards stay unsupported (RIE1003
- * warn-and-skip). Missing files are not errors.
+ * .rieignore v2 (docs/06-Pipeline/RepositoryDiscovery.md §.rieignore,
+ * ADR-014-Rieignore-Anchoring-and-Ancestor-Loading — matcher superseded
+ * 2026-07-15, field report I5): patterns are FULL gitignore syntax including
+ * negation and mid-path wildcards, matched by the `ignore` package. A line's
+ * anchoring follows gitignore's slash rule exactly. Every `<dir>/.rieignore`
+ * from the scan root up to and including the nearest ancestor containing a
+ * `.git` entry (dir or file) is consulted, depth-capped; without a `.git`
+ * boundary only the scan root's own file is read. Ancestor patterns are
+ * rebased onto the scan root — anchored patterns outside it are dropped (one
+ * info when a pattern would cover the entire root). RIE1003 is now emitted
+ * only for degenerate lines ("/", "!"); its old negation/wildcard meaning is
+ * retired but the code stays reserved. Missing files are not errors.
  */
 import { readFile, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { Diagnostic } from "@ri-engine/rie-contracts";
+import ignore from "ignore";
 
 export const MAX_RIEIGNORE_ANCESTOR_DEPTH = 32;
 
@@ -35,9 +36,79 @@ export interface RieignoreResult {
   sources: RieignoreSource[];
 }
 
-const UNSUPPORTED_HINT =
-  "v1.1 supports: name (any depth), /anchored/paths, *.ext, and **/name/** — " +
-  "negation and mid-path wildcards are not implemented; see docs/06-Pipeline/RepositoryDiscovery.md.";
+/**
+ * Directory names excluded unconditionally — not even a negation re-includes
+ * them. Everything else in the default set is a soft pattern a user can
+ * `!re-include` from .rieignore.
+ */
+export const HARD_EXCLUDED_SEGMENTS: ReadonlySet<string> = new Set([
+  "node_modules",
+  ".git",
+  ".rie",
+]);
+
+/**
+ * Soft default excludes, gitignore syntax (field report I5). `out/` and
+ * `build/` are safe as defaults now that negation gives users the escape
+ * hatch the old additive-only matcher lacked.
+ */
+export const DEFAULT_IGNORE_PATTERNS: readonly string[] = [
+  ".turbo/",
+  "dist/",
+  "coverage/",
+  // framework build output
+  ".next/",
+  ".nuxt/",
+  ".svelte-kit/",
+  ".output/",
+  ".vercel/",
+  "out/",
+  "build/",
+  // Python caches / virtualenvs
+  "__pycache__/",
+  ".venv/",
+  "venv/",
+  ".pytest_cache/",
+  ".mypy_cache/",
+  // other tools' output and misc junk
+  "graphify-out/",
+  ".cache/",
+  "*.tsbuildinfo",
+  ".DS_Store",
+];
+
+export type IgnoreMatcher = (relPosixPath: string, isDir?: boolean) => boolean;
+
+/**
+ * Layered gitignore-semantic matcher (field report I5):
+ *   1. hard segments — always ignored, never re-includable;
+ *   2. defaults + rieignore/config patterns (one instance, later rules win,
+ *      so `!out/` in .rieignore re-includes the `out/` default);
+ *   3. .gitignore patterns — consulted only when layer 2 made no explicit
+ *      decision, so a .rieignore negation overrides .gitignore.
+ */
+export function createIgnoreMatcher(opts: {
+  rieignorePatterns?: readonly string[];
+  gitignorePatterns?: readonly string[];
+  defaults?: boolean;
+}): IgnoreMatcher {
+  const userIg = ignore({ ignoreCase: false });
+  if (opts.defaults !== false) userIg.add([...DEFAULT_IGNORE_PATTERNS]);
+  userIg.add([...(opts.rieignorePatterns ?? [])]);
+  const gitIg = ignore({ ignoreCase: false }).add([...(opts.gitignorePatterns ?? [])]);
+
+  return (relPosixPath, isDir = false) => {
+    if (relPosixPath === "" || relPosixPath === ".") return false;
+    const segments = relPosixPath.split("/");
+    if (segments.some((s) => HARD_EXCLUDED_SEGMENTS.has(s))) return true;
+    // dir-only patterns ("vendor/") require the trailing slash to match a dir
+    const testPath = isDir ? `${relPosixPath}/` : relPosixPath;
+    const user = userIg.test(testPath);
+    if (user.ignored) return true;
+    if (user.unignored) return false; // explicit ! re-include beats .gitignore
+    return gitIg.test(testPath).ignored;
+  };
+}
 
 export function parseRieignore(
   content: string,
@@ -47,77 +118,23 @@ export function parseRieignore(
   const patterns: string[] = [];
   const diagnostics: Diagnostic[] = [];
 
-  const unsupported = (line: string, lineNo: number): void => {
-    diagnostics.push({
-      code: "RIE1003",
-      severity: "warning",
-      message: `${label}:${lineNo}: unsupported pattern "${line}"`,
-      file: label,
-      hint: UNSUPPORTED_HINT,
-    });
-  };
-
   const lines = content.split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = (lines[i] as string).trim();
     if (line === "" || line.startsWith("#")) continue;
-    if (line.startsWith("!")) {
-      unsupported(line, i + 1);
+    // full gitignore syntax passes through; only degenerate lines are rejected
+    const body = line.startsWith("!") ? line.slice(1) : line;
+    if (body === "" || body === "/" || body.replaceAll("/", "") === "") {
+      diagnostics.push({
+        code: "RIE1003",
+        severity: "warning",
+        message: `${label}:${i + 1}: unsupported pattern "${line}"`,
+        file: label,
+        hint: "patterns follow gitignore syntax (negation and wildcards included); a bare slash matches nothing",
+      });
       continue;
     }
-
-    // explicit **/-prefixed forms
-    if (line.startsWith("**/")) {
-      if (line.startsWith("**/*.") && !line.slice(5).includes("*")) {
-        patterns.push(line); // **/*.ext
-        continue;
-      }
-      const inner = line.endsWith("/**")
-        ? line.slice(3, -3)
-        : line.endsWith("/")
-          ? line.slice(3, -1)
-          : undefined;
-      if (inner !== undefined && inner !== "" && !inner.includes("*") && !inner.includes("/")) {
-        patterns.push(`**/${inner}/**`); // **/name/** or **/name/
-        continue;
-      }
-      unsupported(line, i + 1);
-      continue;
-    }
-
-    if (line.includes("*")) {
-      if (line.startsWith("*.") && !line.slice(2).includes("*")) {
-        patterns.push(`**/${line}`); // *.ext
-        continue;
-      }
-      if (line.endsWith("/**") && !line.slice(0, -3).includes("*")) {
-        // anchored subtree glob (leading "/" anchors and is stripped)
-        const body = line.startsWith("/") ? line.slice(1) : line;
-        if (body !== "/**") {
-          patterns.push(body);
-          continue;
-        }
-      }
-      unsupported(line, i + 1);
-      continue;
-    }
-
-    // no wildcard: gitignore slash rule decides anchoring
-    const body = line.endsWith("/") ? line.slice(0, -1) : line;
-    if (body === "" || body === "/") {
-      unsupported(line, i + 1);
-      continue;
-    }
-    if (!body.includes("/")) {
-      patterns.push(`**/${body}/**`); // slash-less → any depth
-      continue;
-    }
-    const anchored = body.startsWith("/") ? body.slice(1) : body;
-    if (anchored === "") {
-      unsupported(line, i + 1);
-      continue;
-    }
-    patterns.push(line.endsWith("/") ? `${anchored}/**` : anchored);
+    patterns.push(line);
   }
   return { patterns, diagnostics };
 }
@@ -136,26 +153,34 @@ export function rebaseRieignorePatterns(
   const kept: string[] = [];
   const coversRoot: string[] = [];
   for (const pattern of patterns) {
-    // any-depth forms apply below the ancestor, which includes below the root
-    if (pattern.startsWith("**/")) {
+    const negated = pattern.startsWith("!");
+    const raw = negated ? pattern.slice(1) : pattern;
+    // gitignore slash rule: no slash before the final char → any depth below
+    // the declaring dir, which includes any depth below the scan root
+    const slashIdx = raw.indexOf("/");
+    const anyDepth =
+      raw.startsWith("**/") || slashIdx === -1 || slashIdx === raw.length - 1;
+    if (anyDepth) {
       kept.push(pattern);
       continue;
     }
-    if (pattern.endsWith("/**")) {
-      const body = pattern.slice(0, -3);
-      if (body === prefix || prefix.startsWith(`${body}/`)) {
-        coversRoot.push(pattern);
-        continue;
-      }
-      if (body.startsWith(`${prefix}/`)) {
-        kept.push(`${body.slice(prefix.length + 1)}/**`);
-      }
-      continue; // outside the scan root — dropped silently
+    // anchored to the declaring (ancestor) dir: leading "/" strips
+    const body = raw.startsWith("/") ? raw.slice(1) : raw;
+    const bodyNoDir = body.endsWith("/**")
+      ? body.slice(0, -3)
+      : body.endsWith("/")
+        ? body.slice(0, -1)
+        : body;
+    if (bodyNoDir === prefix || prefix.startsWith(`${bodyNoDir}/`)) {
+      // pattern covers the scan root itself; a negation covering the root is
+      // a no-op there, so only positive patterns are reported
+      if (!negated) coversRoot.push(pattern);
+      continue;
     }
-    // exact path
-    if (pattern.startsWith(`${prefix}/`)) {
-      kept.push(pattern.slice(prefix.length + 1));
+    if (body.startsWith(`${prefix}/`)) {
+      kept.push(`${negated ? "!" : ""}/${body.slice(prefix.length + 1)}`);
     }
+    // otherwise: anchored outside the scan root — dropped silently
   }
   return { patterns: kept, coversRoot };
 }
@@ -204,7 +229,10 @@ export async function loadRieignore(root: string): Promise<RieignoreResult> {
   const diagnostics: Diagnostic[] = [];
   const sources: RieignoreSource[] = [];
 
-  for (const dir of await rieignoreSearchDirs(rootAbs)) {
+  // farthest-first: gitignore semantics are last-rule-wins, so the NEAREST
+  // file's patterns must land last to override ancestor rules (e.g. a local
+  // `!keep/` negating a repo-root `keep/`). Sources stay nearest-first below.
+  for (const dir of (await rieignoreSearchDirs(rootAbs)).reverse()) {
     const sourcePath = join(dir, ".rieignore");
     let content: string;
     try {
@@ -235,5 +263,6 @@ export async function loadRieignore(root: string): Promise<RieignoreResult> {
       patterns: rebased.patterns,
     });
   }
+  sources.reverse(); // provenance reads nearest-first
   return { patterns, diagnostics, sources };
 }
