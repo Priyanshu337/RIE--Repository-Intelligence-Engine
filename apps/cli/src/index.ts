@@ -159,6 +159,15 @@ function isEntrypoint(): boolean {
 }
 
 if (isEntrypoint()) {
+  // Ctrl-C must read as an interruption, not success (field report I7).
+  // `serve` installs its own graceful-shutdown handler first; only exit
+  // here when nobody else claimed the signal.
+  process.on("SIGINT", () => {
+    if (process.listenerCount("SIGINT") <= 1) {
+      process.stderr.write("\nrie: interrupted\n");
+      process.exit(130);
+    }
+  });
   main(process.argv.slice(2))
     .then((code) => {
       process.exitCode = code;

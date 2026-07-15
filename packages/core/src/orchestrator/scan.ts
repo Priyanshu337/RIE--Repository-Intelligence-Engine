@@ -26,6 +26,7 @@ import { FACTS_STAGE_VERSION, FactsCache, factsKeyOf } from "../pipeline/cache.j
 import { classifyFile, detectLanguage } from "../pipeline/classification.js";
 import { diffGraphs, dumpStoreGraph, incrementalDelta } from "../pipeline/diff.js";
 import { discoverFiles, EXCLUDED_DIRS } from "../pipeline/discovery.js";
+import { createProgress } from "../pipeline/progress.js";
 import { linkImports } from "../pipeline/link.js";
 import { linkPackages, type ManifestInfo } from "../pipeline/packages.js";
 import { mapWithConcurrency } from "../pipeline/pool.js";
@@ -252,10 +253,13 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       fromCache?: boolean;
       factsKey?: string;
     };
+    // long-scan feedback (field report I7): silent under 2s, then a live line
+    const progress = createProgress({ label: "scanning", total: discovery.files.length });
     const buildFiles = await mapWithConcurrency(
       discovery.files,
       options.concurrency ?? DEFAULT_CONCURRENCY,
       async (file): Promise<AnalyzedFile> => {
+        progress.tick();
         const kind = classifyFile(file.path, languages);
         const language = kind === "source" ? detectLanguage(file.path, languages) : undefined;
         if (!language) return { ...file, kind };
@@ -296,6 +300,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
         }
       },
     );
+    progress.done();
     // per-file diagnostics merged in deterministic (sorted-path) order,
     // regardless of analysis completion order
     const factsByPath = new Map<string, FileFacts>();

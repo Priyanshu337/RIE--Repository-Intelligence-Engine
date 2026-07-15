@@ -5,4 +5,5 @@ export {
   isExcludedPath,
   matchesExclude,
 } from "./pipeline/discovery.js";
+export * from "./pipeline/progress.js";
 export * from "./pipeline/rieignore.js";
