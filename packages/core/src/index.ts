@@ -1,3 +1,4 @@
+export * from "./orchestrator/lock.js";
 export * from "./orchestrator/scan.js";
 export {
   EXCLUDED_DIRS,

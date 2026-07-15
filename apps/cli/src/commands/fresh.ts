@@ -6,7 +6,7 @@
  */
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import { runScan } from "@ri-engine/rie-core";
+import { acquireRieLock, runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath } from "./common.js";
@@ -24,9 +24,15 @@ export interface FreshStore {
 
 export async function openFreshStore(
   targetPath: string,
-  opts?: { noScan?: boolean; debug?: boolean },
+  opts?: { noScan?: boolean; debug?: boolean; command?: string },
 ): Promise<FreshStore> {
   await access(targetPath); // never create .rie under a nonexistent target
+  // single-writer guard (field report I8): freshness scans write the graph,
+  // so the whole store session holds the lock; --no-scan reads don't write
+  const release =
+    opts?.noScan === true
+      ? undefined
+      : await acquireRieLock(join(targetPath, ".rie"), opts?.command ?? "rie");
   const store = new SqliteGraphStore();
   await store.open({ path: graphDbPath(targetPath) });
 
@@ -71,6 +77,9 @@ export async function openFreshStore(
     store,
     exclude: () => effectiveExclude,
     rescan: () => scan(true),
-    close: () => store.close(),
+    close: async () => {
+      await store.close();
+      await release?.();
+    },
   };
 }

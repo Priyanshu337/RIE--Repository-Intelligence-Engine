@@ -8,7 +8,7 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { EXIT_CODES } from "@ri-engine/rie-contracts";
-import { runScan } from "@ri-engine/rie-core";
+import { acquireRieLock, runScan } from "@ri-engine/rie-core";
 import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { ALL_LANGUAGES } from "../languages.js";
 import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
@@ -59,12 +59,18 @@ export async function runScanCommand(args: string[]): Promise<number> {
   // only persist when the target exists — opening the store would otherwise
   // create the missing directory as a side effect
   let store: SqliteGraphStore | undefined;
+  let releaseLock: (() => Promise<void>) | undefined;
+  let targetExists = true;
   try {
     await access(targetPath);
+  } catch {
+    targetExists = false; // runScan reports RIE1001
+  }
+  if (targetExists) {
+    // single-writer guard (field report I8) — RieLockError surfaces friendly
+    releaseLock = await acquireRieLock(join(targetPath, ".rie"), "scan");
     store = new SqliteGraphStore();
     await store.open({ path: graphDbPath(targetPath) });
-  } catch {
-    store = undefined;
   }
 
   try {
@@ -115,5 +121,6 @@ export async function runScanCommand(args: string[]): Promise<number> {
     return EXIT_CODES.success;
   } finally {
     await store?.close();
+    await releaseLock?.();
   }
 }

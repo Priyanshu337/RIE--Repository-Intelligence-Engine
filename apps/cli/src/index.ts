@@ -173,6 +173,11 @@ if (isEntrypoint()) {
       process.exitCode = code;
     })
     .catch((error: unknown) => {
+      if (error instanceof Error && error.name === "RieLockError") {
+        process.stderr.write(`rie: ${error.message}\n`);
+        process.exitCode = EXIT_CODES.runtimeFailure;
+        return;
+      }
       const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
       process.stderr.write(`rie: unexpected internal error\n${detail}\n`);
       process.exitCode = EXIT_CODES.runtimeFailure;
