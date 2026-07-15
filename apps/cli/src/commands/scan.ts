@@ -86,6 +86,12 @@ export async function runScanCommand(args: string[]): Promise<number> {
         `rie scan: ${status} — ${report.graph.nodes} nodes, ${report.graph.edges} edges ` +
           `(${report.files.discovered} files, ${report.files.parsed} parsed) (${targetPath})\n`,
       );
+      if (report.prunedFiles > 0) {
+        process.stdout.write(
+          `  pruned ${report.prunedNodes.toLocaleString("en-US")} nodes across ` +
+            `${report.prunedFiles.toLocaleString("en-US")} files (deleted or newly ignored)\n`,
+        );
+      }
       if (showStats) {
         process.stdout.write(`  hash: ${report.graph.hash}\n`);
         process.stdout.write(`  graph: ${graphDbPath(targetPath)}\n`);

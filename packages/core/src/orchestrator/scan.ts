@@ -14,6 +14,7 @@ import {
   type Edge,
   type FileFacts,
   GRAPH_SCHEMA_VERSION,
+  type GraphDelta,
   type GraphStore,
   type LanguageAnalyzer,
   type LanguageDescriptor,
@@ -139,6 +140,8 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   let discovered = 0;
   let parsed = 0;
   let effectiveExclude: string[] = [];
+  let prunedFiles = 0;
+  let prunedNodes = 0;
   let analyzed = 0;
   let incremental = false;
   let reanalyzed: string[] = [];
@@ -353,13 +356,19 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       const unchangedFiles = new Set(
         buildFiles.filter((f) => f.facts !== undefined && f.fromCache === true).map((f) => f.path),
       );
+      let delta: GraphDelta;
       if (incremental && unchangedFiles.size > 0 && options.store.dumpIds) {
         const oldIds = await options.store.dumpIds();
-        await options.store.applyDelta(incrementalDelta({ nodes, edges }, oldIds, unchangedFiles));
+        delta = incrementalDelta({ nodes, edges }, oldIds, unchangedFiles);
       } else {
         const previous = await dumpStoreGraph(options.store);
-        await options.store.applyDelta(diffGraphs(previous, { nodes, edges }));
+        delta = diffGraphs(previous, { nodes, edges });
       }
+      await options.store.applyDelta(delta);
+      // prune visibility (field report I6): deletions are files that vanished
+      // or became ignored — surface counts so rule changes are never silent
+      prunedNodes = delta.deleteNodeIds.length;
+      prunedFiles = delta.deleteNodeIds.filter((id) => id.startsWith("file:")).length;
       timingsMs.persist = performance.now() - stageStart;
     }
 
@@ -394,6 +403,8 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       skipped: discovered - analyzed,
       ...(incremental ? { changed: parsed, reanalyzed } : {}),
     },
+    prunedFiles,
+    prunedNodes,
     timingsMs,
     diagnostics,
     engineVersion: ENGINE_VERSION,

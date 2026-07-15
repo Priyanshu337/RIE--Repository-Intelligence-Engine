@@ -27,6 +27,10 @@ export interface RunReport {
      */
     reanalyzed?: string[];
   };
+  /** files removed from the persisted graph this run (deleted or newly ignored — field report I6); 0 without a store */
+  prunedFiles: number;
+  /** nodes those pruned files owned */
+  prunedNodes: number;
   /** per-stage timings */
   timingsMs: Record<string, number>;
   diagnostics: Diagnostic[];
