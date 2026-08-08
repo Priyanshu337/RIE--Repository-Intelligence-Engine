@@ -126,7 +126,40 @@ interface SeedResolution {
   termSeeding?: { matchedTerms: string[]; totalTerms: number };
 }
 
-/** focus entries resolve as symbol qname → symbol name → module/file path */
+/**
+ * Domain-aware seed preference (bake-off 2026-07-22): prefer service/action
+ * modules and exported functions over leaf properties / UI primitives so NL
+ * context lands on entry points instead of `cn` / `Badge`.
+ */
+export function seedRelevanceBonus(node: Node): number {
+  const id = node.id;
+  const kind = node.kind ?? "";
+  let bonus = 0;
+  if (/(^|\/)(service|action|index)\.(ts|tsx|js|jsx)$/.test(id)) bonus += 5;
+  if (/\/modules\//.test(id)) bonus += 3;
+  if (node.label === "Module") bonus += 2;
+  if (kind === "function" || kind === "class" || kind === "method") bonus += 2;
+  if (node.props?.exported === true) bonus += 1;
+  if (kind === "property" || kind === "typeAlias" || kind === "interface") bonus -= 2;
+  if (/\/(components\/ui|lib\/utils)\b/.test(id)) bonus -= 4;
+  if (node.label === "Package") bonus -= 10;
+  return bonus;
+}
+
+function rankSeedEntries(
+  scores: Map<string, number>,
+  nodesById: Map<string, Node>,
+): Array<[string, number]> {
+  return [...scores.entries()].sort((a, b) => {
+    const nodeA = nodesById.get(a[0]);
+    const nodeB = nodesById.get(b[0]);
+    const scoreA = a[1] * 10 + (nodeA ? seedRelevanceBonus(nodeA) : 0);
+    const scoreB = b[1] * 10 + (nodeB ? seedRelevanceBonus(nodeB) : 0);
+    return scoreB - scoreA || (a[0] < b[0] ? -1 : 1);
+  });
+}
+
+/** focus entries resolve as symbol qname → symbol name → module/file path → FTS */
 async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<SeedResolution> {
   const seeds = new Set<string>();
 
@@ -143,8 +176,14 @@ async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<See
     if (byQname.length === 0 && byName.length === 0) {
       const module =
         (await query.getNode(`mod:${entry}`)) ?? (await query.getNode(`file:${entry}`));
-      if (module)
+      if (module) {
         seeds.add(module.id.startsWith("file:") ? `mod:${module.id.slice(5)}` : module.id);
+      } else {
+        // bare focus like "twilio" / "campaign-sms" — FTS into modules/symbols
+        for (const node of await collectFirst(query.search(entry, { limit: 6 }), 6)) {
+          if (node.label === "Symbol" || node.label === "Module") seeds.add(node.id);
+        }
+      }
     }
   }
 
@@ -154,25 +193,25 @@ async function resolveSeeds(query: GraphQuery, args: AiContextArgs): Promise<See
     }
   }
 
-  // NL fallback (field report I16): a conversational question rarely matches
-  // as one FTS phrase — search its meaningful terms individually and score
-  // nodes by how many DISTINCT terms hit them, so term coverage beats raw
-  // popularity (a generic high-degree hub that matched once loses to a
-  // symbol that matched "campaign" AND "send").
-  if (seeds.size === 0 && args.for !== undefined && (args.focus ?? []).length === 0) {
+  // NL fallback (field report I16 + bake-off 2026-07-22): conversational
+  // --for rarely matches as one FTS phrase. Also run when --focus missed
+  // entirely — a bad focus must not suppress term seeding (RIE3101 trap).
+  if (seeds.size === 0 && args.for !== undefined) {
     const terms = extractQueryTerms(args.for);
     const scores = new Map<string, number>();
+    const nodesById = new Map<string, Node>();
     const matchedTerms: string[] = [];
     for (const term of terms) {
       const nodes = (await collectFirst(query.search(term, { limit: 8 }), 8)).filter(
         (node) => node.label === "Symbol" || node.label === "Module",
       );
       if (nodes.length > 0) matchedTerms.push(term);
-      for (const node of nodes) scores.set(node.id, (scores.get(node.id) ?? 0) + 1);
+      for (const node of nodes) {
+        scores.set(node.id, (scores.get(node.id) ?? 0) + 1);
+        nodesById.set(node.id, node);
+      }
     }
-    const top = [...scores.entries()]
-      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-      .slice(0, 6);
+    const top = rankSeedEntries(scores, nodesById).slice(0, 6);
     for (const [id] of top) seeds.add(id);
     if (top.length > 0) {
       return {

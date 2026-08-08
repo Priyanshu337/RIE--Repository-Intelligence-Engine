@@ -20,6 +20,8 @@ export interface SymbolFact {
   exported: boolean;
   span: Span;
   signature?: string;
+  /** leading doc comment (JSDoc / line-comment block), cleaned and length-bounded */
+  docComment?: string;
   /** qualifiedName of the enclosing symbol — drives MEMBER_OF */
   memberOf?: string;
   /** deterministic ordinal separating same-(qualifiedName, kind) duplicates (overloads) */

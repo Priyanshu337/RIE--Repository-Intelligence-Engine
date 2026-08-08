@@ -35,12 +35,16 @@ export async function runQueryCommand(args: string[]): Promise<number> {
     if (asJson) {
       process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     } else {
+      if (result.warning !== undefined) process.stderr.write(`warning: ${result.warning}\n`);
       const nodes = result.nodes ?? [];
       if (nodes.length === 0) process.stdout.write("(no results)\n");
       for (const node of nodes) {
         process.stdout.write(
           `${(node.qname ?? node.name ?? node.id).padEnd(40)} ${(node.kind ?? node.label).padEnd(12)} ${node.id}\n`,
         );
+      }
+      if (result.truncated) {
+        process.stderr.write(`… results truncated at ${nodes.length}; refine the query\n`);
       }
     }
     return EXIT_CODES.success;

@@ -5,6 +5,10 @@ In production this package depends only on `@ri-engine/rie-contracts`
 (docs/03-Architecture/ModuleBoundaries.md) — concrete stores, language adapters, and
 plugins are composed at the edge (`apps/cli`) and injected via `ScanOptions`.
 
+> Using the `rie` CLI? Install **`@ri-engine/rie-cli` only** — it depends on this package
+> internally. `@ri-engine/rie-core` is for **programmatic embedding** (calling `runScan`
+> yourself); end users don't need to install it separately.
+
 **M1 status:** `runScan` runs the real pipeline — discovery → classification →
 language detection → per-file analysis (injected `LanguageAnalyzer`s) → cross-file
 import linking → graph build — and optionally persists through an injected

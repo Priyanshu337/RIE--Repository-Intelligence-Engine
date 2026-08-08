@@ -12,6 +12,7 @@ import { ALL_LANGUAGES } from "../languages.js";
 import { backupBeforeDestructiveOpen, graphDbPath } from "./common.js";
 import { loadConfig } from "./config-file.js";
 import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
+import { recordScanMeta } from "./freshness.js";
 
 export interface FreshStore {
   store: SqliteGraphStore;
@@ -57,6 +58,7 @@ export async function openFreshStore(
     // the scan's own merged excludes (.rieignore ∪ config ∪ .gitignore)
     // refresh the watcher's event filter (spec: re-call after each rescan)
     effectiveExclude = applied;
+    await recordScanMeta(store, targetPath); // F9 freshness stamp
     printDiagnostics(report.diagnostics, {
       errorsOnly,
       debug: opts?.debug ?? false,

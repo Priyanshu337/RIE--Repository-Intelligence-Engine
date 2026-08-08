@@ -75,4 +75,14 @@ describe("NL seed fallback (integration)", () => {
     expect(result.diagnostics.some((d) => d.code === "RIE3101")).toBe(true);
     expect(result.diagnostics.some((d) => d.code === "RIE3102")).toBe(false);
   });
+
+  it("still term-seeds when a misspelled --focus would otherwise suppress fallback", async () => {
+    const result = await run({
+      for: "how does the auth service log users in",
+      focus: ["this-focus-does-not-exist-xyz"],
+    });
+    expect(result.results["ai-context"]?.ok).toBe(true);
+    expect(result.diagnostics.some((d) => d.code === "RIE3102")).toBe(true);
+    expect(result.diagnostics.some((d) => d.code === "RIE3101")).toBe(false);
+  });
 });

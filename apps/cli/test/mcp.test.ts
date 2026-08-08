@@ -70,10 +70,11 @@ describe("rie serve --mcp", () => {
     notify("notifications/initialized");
   }, 60_000);
 
-  test("tools/list exposes the six ADR-012 tools", async () => {
+  test("tools/list exposes the read-only tool set", async () => {
     const response = await send("tools/list");
     const tools = (response.result as { tools: Array<{ name: string }> }).tools.map((t) => t.name);
     expect(tools.sort()).toEqual([
+      "get_context",
       "get_neighbors",
       "get_node",
       "graph_stats",
@@ -111,6 +112,55 @@ describe("rie serve --mcp", () => {
     const result = response.result as { content: Array<{ text: string }> };
     const path = JSON.parse(result.content[0]?.text ?? "{}");
     expect(path.nodes.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("tool payloads are compact JSON (no pretty-print indentation)", async () => {
+    const response = await send("tools/call", { name: "graph_stats", arguments: {} });
+    const text = (response.result as { content: Array<{ text: string }> }).content[0]?.text ?? "";
+    expect(text).not.toContain("\n  ");
+  });
+
+  test("get_node returns a compact detail view, not the raw props blob", async () => {
+    const response = await send("tools/call", {
+      name: "get_node",
+      arguments: { id: "sym:src/app.ts#App:class" },
+    });
+    const result = response.result as { content: Array<{ text: string }> };
+    const node = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(node.id).toBe("sym:src/app.ts#App:class");
+    expect(node.label).toBe("Symbol");
+    expect(node).not.toHaveProperty("props");
+    expect(node).not.toHaveProperty("span");
+  });
+
+  test("get_neighbors returns { neighbors, truncated } with projected pairs", async () => {
+    const response = await send("tools/call", {
+      name: "get_neighbors",
+      arguments: { id: "sym:src/app.ts#App:class", direction: "both" },
+    });
+    const result = response.result as { content: Array<{ text: string }> };
+    const payload = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(Array.isArray(payload.neighbors)).toBe(true);
+    expect(typeof payload.truncated).toBe("boolean");
+    if (payload.neighbors.length > 0) {
+      const pair = payload.neighbors[0];
+      expect(pair.edge).toHaveProperty("type");
+      expect(pair.node).toHaveProperty("id");
+      expect(pair.node).not.toHaveProperty("props");
+    }
+  });
+
+  test("get_context assembles a bundle in one call", async () => {
+    const response = await send("tools/call", {
+      name: "get_context",
+      arguments: { focus: ["AuthService.login"], format: "markdown" },
+    });
+    const result = response.result as { content: Array<{ text: string }> };
+    const payload = JSON.parse(result.content[0]?.text ?? "{}");
+    expect(payload.format).toBe("markdown");
+    expect(typeof payload.content).toBe("string");
+    expect(payload.content.length).toBeGreaterThan(0);
+    expect(payload.content).toContain("AuthService");
   });
 
   test("unknown tools produce a JSON-RPC error, not a crash", async () => {

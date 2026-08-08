@@ -77,6 +77,16 @@ describe("parseQuery", () => {
       label: "Symbol",
       filters: { kind: "class" },
     });
+    expect(parseQuery("unused exports")).toEqual({ kind: "unusedExports" });
+    expect(parseQuery("symbols where exported=true and path=src/*")).toEqual({
+      kind: "find",
+      label: "Symbol",
+      filters: { exported: "true", path: "src/*" },
+    });
+  });
+
+  test("rejects unknown filter fields", () => {
+    expect(() => parseQuery("symbols where bogus=1")).toThrow(/Unsupported filter field/);
   });
 
   test("rejects unknown forms with a helpful error", () => {
@@ -104,7 +114,7 @@ describe("executeQuery", () => {
     expect(result.nodes?.map((n) => n.id)).toEqual(["sym:src/app.ts#run:function"]);
   });
 
-  test("plain unique names resolve too; ambiguity would be an error", async () => {
+  test("plain unique names resolve too", async () => {
     const q = await query();
     const result = await executeQuery(q, parseQuery("callees of run"));
     expect(result.nodes?.map((n) => n.id)).toEqual(["sym:src/auth.ts#AuthService.login:method"]);
@@ -135,6 +145,121 @@ describe("executeQuery", () => {
     await expect(executeQuery(q, parseQuery("callers of nonexistent"))).rejects.toThrow(
       /No symbol/,
     );
+  });
+});
+
+describe("executeQuery — F4 filters, unused exports, truncation", () => {
+  const F4_GRAPH: GraphDelta = {
+    upsertNodes: [
+      node("sym:src/api/handler.ts#handle:function", "Symbol", {
+        kind: "function",
+        name: "handle",
+        qname: "handle",
+        file_id: "file:src/api/handler.ts",
+        props: { exported: true },
+      }),
+      node("sym:src/api/handler.ts#usedExport:function", "Symbol", {
+        kind: "function",
+        name: "usedExport",
+        qname: "usedExport",
+        file_id: "file:src/api/handler.ts",
+        props: { exported: true },
+      }),
+      node("sym:src/util.ts#internal:function", "Symbol", {
+        kind: "function",
+        name: "internal",
+        qname: "internal",
+        file_id: "file:src/util.ts",
+        props: { exported: false },
+      }),
+    ],
+    upsertEdges: [
+      // usedExport has an inbound CALLS edge; handle has none → unused
+      edge("CALLS", "sym:src/util.ts#internal:function", "sym:src/api/handler.ts#usedExport:function"),
+    ],
+    deleteNodeIds: [],
+    deleteEdgeIds: [],
+    fileScope: [],
+  };
+
+  const cleanups: Array<() => Promise<void>> = [];
+  afterEach(async () => {
+    while (cleanups.length > 0) await cleanups.pop()?.();
+  });
+  async function query() {
+    const store = new SqliteGraphStore();
+    await store.open({ path: ":memory:" });
+    await store.applyDelta(F4_GRAPH);
+    cleanups.push(() => store.close());
+    return createGraphQuery(store);
+  }
+
+  test("exported=true filters on the props flag", async () => {
+    const q = await query();
+    const result = await executeQuery(q, parseQuery("symbols where exported=true"));
+    const ids = (result.nodes ?? []).map((n) => n.id).sort();
+    expect(ids).toEqual([
+      "sym:src/api/handler.ts#handle:function",
+      "sym:src/api/handler.ts#usedExport:function",
+    ]);
+  });
+
+  test("path=<glob> matches via the containing file", async () => {
+    const q = await query();
+    const result = await executeQuery(q, parseQuery("symbols where path=src/api/*"));
+    const ids = (result.nodes ?? []).map((n) => n.id).sort();
+    expect(ids).toEqual([
+      "sym:src/api/handler.ts#handle:function",
+      "sym:src/api/handler.ts#usedExport:function",
+    ]);
+  });
+
+  test("unused exports lists exported symbols with no inbound reference", async () => {
+    const q = await query();
+    const result = await executeQuery(q, parseQuery("unused exports"));
+    expect(result.nodes?.map((n) => n.id)).toEqual(["sym:src/api/handler.ts#handle:function"]);
+  });
+
+  test("results carry a total and (when capped) a truncated flag", async () => {
+    const q = await query();
+    const result = await executeQuery(q, parseQuery("symbols where exported=true"));
+    expect(result.total).toBe(2);
+    expect(result.truncated).toBeUndefined();
+  });
+
+  test("a duplicated symbol name resolves with a warning instead of throwing", async () => {
+    const store = new SqliteGraphStore();
+    await store.open({ path: ":memory:" });
+    await store.applyDelta({
+      upsertNodes: [
+        node("sym:src/a.ts#dup:function", "Symbol", {
+          kind: "function",
+          name: "dup",
+          qname: "dup",
+          file_id: "file:src/a.ts",
+        }),
+        node("sym:src/b.ts#dup:function", "Symbol", {
+          kind: "function",
+          name: "dup",
+          qname: "dup",
+          file_id: "file:src/b.ts",
+        }),
+        node("sym:src/c.ts#caller:function", "Symbol", {
+          kind: "function",
+          name: "caller",
+          qname: "caller",
+          file_id: "file:src/c.ts",
+        }),
+      ],
+      upsertEdges: [edge("CALLS", "sym:src/c.ts#caller:function", "sym:src/a.ts#dup:function")],
+      deleteNodeIds: [],
+      deleteEdgeIds: [],
+      fileScope: [],
+    });
+    cleanups.push(() => store.close());
+    const result = await executeQuery(createGraphQuery(store), parseQuery("callers of dup"));
+    expect(result.warning).toContain('ambiguous "dup"');
+    expect(result.warning).toContain("also:");
   });
 });
 
@@ -182,12 +307,12 @@ describe("resolveNodeRef", () => {
     expect((await resolveNodeRef(q, "src/app.ts")).id).toBe("mod:src/app.ts");
   });
 
-  test("ambiguous bare names fail listing every candidate", async () => {
+  test("ambiguous bare names pick a deterministic best candidate with warning", async () => {
     const q = await query();
-    const error = await resolveNodeRef(q, "helper").catch((e: unknown) => e as Error);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toContain("Util.helper");
-    expect((error as Error).message).toContain("Tools.helper");
+    const node = await resolveNodeRef(q, "helper");
+    expect(node.id).toMatch(/#Util\.helper:method|#Tools\.helper:method/);
+    expect(String(node.props?._rieAmbiguityWarning ?? "")).toContain('ambiguous "helper"');
+    expect(String(node.props?._rieAmbiguityWarning ?? "")).toContain("also:");
   });
 
   test("unknown references fail naming the strategies tried", async () => {

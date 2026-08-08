@@ -9,6 +9,7 @@ export type ParsedQuery =
   | { kind: "callers" | "callees"; ref: string; depth: number }
   | { kind: "importers" | "dependencies"; ref: string }
   | { kind: "search"; text: string }
+  | { kind: "unusedExports" }
   | { kind: "find"; label: NodeLabel; filters: Record<string, string> };
 
 const LABELS: Record<string, NodeLabel> = {
@@ -20,7 +21,7 @@ const LABELS: Record<string, NodeLabel> = {
   repositories: "Repository",
 };
 
-const FILTER_FIELDS = new Set(["kind", "name", "lang", "qname"]);
+const FILTER_FIELDS = new Set(["kind", "name", "lang", "qname", "path", "exported"]);
 
 const USAGE = [
   "callers of <symbol> [depth <n>]",
@@ -28,7 +29,9 @@ const USAGE = [
   "importers of <module-path>",
   "dependencies of <module-path>",
   "search <text>",
+  "unused exports",
   "<files|symbols|modules|packages> where <field>=<value> [and ...]",
+  "  (fields: kind, name, lang, qname, path, exported; path supports * globs)",
 ].join(" | ");
 
 export function parseQuery(expr: string): ParsedQuery {
@@ -51,6 +54,10 @@ export function parseQuery(expr: string): ParsedQuery {
   const search = /^search\s+(.+)$/.exec(text);
   if (search) {
     return { kind: "search", text: (search[1] as string).trim() };
+  }
+
+  if (/^unused\s+exports$/.test(text)) {
+    return { kind: "unusedExports" };
   }
 
   const find = /^(\w+) where (.+)$/.exec(text);
@@ -76,6 +83,12 @@ export function parseQuery(expr: string): ParsedQuery {
 
 export interface QueryResult {
   nodes?: Node[];
+  /** true when the result hit RESULT_LIMIT and more nodes exist (F4) */
+  truncated?: boolean;
+  /** number of nodes returned (present alongside `truncated`) */
+  total?: number;
+  /** disambiguation note when a bare ref resolved to a best-scored candidate (F3) */
+  warning?: string;
 }
 
 const RESULT_LIMIT = 100;
@@ -89,17 +102,62 @@ async function collect(iter: AsyncIterable<Node>, limit = RESULT_LIMIT): Promise
   return nodes;
 }
 
-async function resolveSymbol(query: GraphQuery, ref: string): Promise<Node> {
+/**
+ * Like `collect`, but reads one past the limit so it can report whether the
+ * result was truncated (F4 field report: caps were silent).
+ */
+async function collectBounded(
+  iter: AsyncIterable<Node>,
+  limit = RESULT_LIMIT,
+): Promise<{ nodes: Node[]; truncated: boolean }> {
+  const nodes: Node[] = [];
+  let truncated = false;
+  for await (const node of iter) {
+    if (nodes.length >= limit) {
+      truncated = true;
+      break;
+    }
+    nodes.push(node);
+  }
+  return { nodes, truncated };
+}
+
+/** Wrap a node list in the truncation-aware envelope. */
+function envelope(nodes: Node[], truncated: boolean, warning?: string): QueryResult {
+  return {
+    nodes,
+    ...(truncated ? { truncated: true } : {}),
+    total: nodes.length,
+    ...(warning !== undefined ? { warning } : {}),
+  };
+}
+
+/** Simple `*`/`?` glob → RegExp, anchored, for path filters (F4). */
+function globToRegExp(glob: string): RegExp {
+  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  const pattern = escaped.replace(/\*/g, ".*").replace(/\?/g, ".");
+  return new RegExp(`^${pattern}$`);
+}
+
+/** Pick the best candidate and, when it was ambiguous, describe the choice (F3). */
+function chooseSymbol(candidates: Node[], ref: string): { node: Node; warning?: string } {
+  const best = pickBestCandidate(candidates);
+  if (candidates.length === 1) return { node: best };
+  const runners = candidates
+    .filter((n) => n.id !== best.id)
+    .map((n) => n.id)
+    .join(", ");
+  return { node: best, warning: `ambiguous "${ref}" — using ${best.id} (also: ${runners})` };
+}
+
+async function resolveSymbol(
+  query: GraphQuery,
+  ref: string,
+): Promise<{ node: Node; warning?: string }> {
   const byQname = await collect(query.findNodes({ label: "Symbol", qname: ref, limit: 10 }));
-  if (byQname.length === 1) return byQname[0] as Node;
-  if (byQname.length > 1) {
-    throw new Error(`Ambiguous symbol "${ref}": ${byQname.map((n) => n.id).join(", ")}`);
-  }
+  if (byQname.length >= 1) return chooseSymbol(byQname, ref);
   const byName = await collect(query.findNodes({ label: "Symbol", name: ref, limit: 10 }));
-  if (byName.length === 1) return byName[0] as Node;
-  if (byName.length > 1) {
-    throw new Error(`Ambiguous symbol "${ref}": ${byName.map((n) => n.id).join(", ")}`);
-  }
+  if (byName.length >= 1) return chooseSymbol(byName, ref);
   throw new Error(`No symbol matches "${ref}" (tried qualified name, then name)`);
 }
 
@@ -110,9 +168,34 @@ async function resolveModule(query: GraphQuery, ref: string): Promise<Node> {
 }
 
 /**
+ * Prefer production source over seeds/fixtures when a bare name collides
+ * (bake-off 2026-07-22: DrizzleDB in client.ts vs seeds/conversation.ts).
+ */
+export function scoreAmbiguousCandidate(node: Node): number {
+  const id = node.id;
+  let score = 0;
+  if (/\/src\//.test(id)) score += 8;
+  if (/\/(seeds?|fixtures?|mocks?|__tests__|test)\b/.test(id)) score -= 12;
+  if (node.kind === "function" || node.kind === "class" || node.kind === "method") score += 3;
+  if (node.kind === "typeAlias" || node.kind === "interface") score += 1;
+  if (node.props?.exported === true) score += 2;
+  if (/client\.(ts|tsx|js)$/.test(id)) score += 4;
+  return score;
+}
+
+function pickBestCandidate(candidates: Node[]): Node {
+  return [...candidates].sort((a, b) => {
+    const diff = scoreAmbiguousCandidate(b) - scoreAmbiguousCandidate(a);
+    return diff !== 0 ? diff : a.id < b.id ? -1 : 1;
+  })[0] as Node;
+}
+
+/**
  * Resolves a user-facing node reference (shared by `rie graph path|show`):
  * exact node id first, then Symbol qualified name, then bare symbol name —
- * ambiguity is an error listing the candidates — and finally a module path.
+ * on ambiguity pick the best-scored candidate (Graphify-style) and attach a
+ * warning on `props._rieAmbiguityWarning` for the CLI to print — finally a
+ * module path.
  */
 export async function resolveNodeRef(query: GraphQuery, ref: string): Promise<Node> {
   const byId = await query.getNode(ref);
@@ -121,13 +204,35 @@ export async function resolveNodeRef(query: GraphQuery, ref: string): Promise<No
   const byQname = await collect(query.findNodes({ label: "Symbol", qname: ref, limit: 10 }));
   if (byQname.length === 1) return byQname[0] as Node;
   if (byQname.length > 1) {
-    throw new Error(`Ambiguous reference "${ref}": ${byQname.map((n) => n.id).join(", ")}`);
+    const best = pickBestCandidate(byQname);
+    const runners = byQname
+      .filter((n) => n.id !== best.id)
+      .map((n) => n.id)
+      .join(", ");
+    return {
+      ...best,
+      props: {
+        ...best.props,
+        _rieAmbiguityWarning: `ambiguous "${ref}" — using ${best.id} (also: ${runners})`,
+      },
+    };
   }
 
   const byName = await collect(query.findNodes({ label: "Symbol", name: ref, limit: 10 }));
   if (byName.length === 1) return byName[0] as Node;
   if (byName.length > 1) {
-    throw new Error(`Ambiguous reference "${ref}": ${byName.map((n) => n.id).join(", ")}`);
+    const best = pickBestCandidate(byName);
+    const runners = byName
+      .filter((n) => n.id !== best.id)
+      .map((n) => n.id)
+      .join(", ");
+    return {
+      ...best,
+      props: {
+        ...best.props,
+        _rieAmbiguityWarning: `ambiguous "${ref}" — using ${best.id} (also: ${runners})`,
+      },
+    };
   }
 
   const asModule = await query.getNode(`mod:${ref}`);
@@ -136,26 +241,87 @@ export async function resolveNodeRef(query: GraphQuery, ref: string): Promise<No
   throw new Error(`No node matches "${ref}" (tried node id, symbol qname/name, module path)`);
 }
 
+const SEARCH_LIMIT = 50;
+
+/**
+ * The path a node reports for `path=` filtering: a File's own path, a Module's
+ * id, or (for Symbols) the path of their containing file via `file_id`.
+ */
+function nodePath(node: Node): string | undefined {
+  const props = (node.props ?? {}) as Record<string, unknown>;
+  if (typeof props.path === "string") return props.path;
+  if (typeof props.moduleId === "string") return props.moduleId;
+  if (typeof node.file_id === "string" && node.file_id.startsWith("file:")) {
+    return node.file_id.slice("file:".length);
+  }
+  return undefined;
+}
+
+/** Post-filter predicate for `find`; `path`/`exported` read from props (F4). */
+function matchesFilter(node: Node, field: string, value: string): boolean {
+  const record = node as unknown as Record<string, unknown>;
+  const props = (node.props ?? {}) as Record<string, unknown>;
+  if (field === "path") {
+    const path = nodePath(node);
+    return path !== undefined && globToRegExp(value).test(path);
+  }
+  if (field === "exported") {
+    return props.exported === (value === "true");
+  }
+  return record[field] === value;
+}
+
 export async function executeQuery(query: GraphQuery, parsed: ParsedQuery): Promise<QueryResult> {
   switch (parsed.kind) {
     case "callers":
     case "callees": {
-      const symbol = await resolveSymbol(query, parsed.ref);
+      const { node: symbol, warning } = await resolveSymbol(query, parsed.ref);
       const walker =
         parsed.kind === "callers"
           ? query.callers(symbol.id, { maxDepth: parsed.depth })
           : query.callees(symbol.id, { maxDepth: parsed.depth });
-      return { nodes: await collect(walker) };
+      const { nodes, truncated } = await collectBounded(walker);
+      return envelope(nodes, truncated, warning);
     }
     case "importers":
     case "dependencies": {
       const module = await resolveModule(query, parsed.ref);
       const walker =
         parsed.kind === "importers" ? query.importers(module.id) : query.dependencies(module.id);
-      return { nodes: await collect(walker) };
+      const { nodes, truncated } = await collectBounded(walker);
+      return envelope(nodes, truncated);
     }
-    case "search":
-      return { nodes: await collect(query.search(parsed.text, { limit: 50 })) };
+    case "search": {
+      const { nodes, truncated } = await collectBounded(
+        query.search(parsed.text, { limit: SEARCH_LIMIT }),
+        SEARCH_LIMIT,
+      );
+      return envelope(nodes, truncated);
+    }
+    case "unusedExports": {
+      const nodes: Node[] = [];
+      let truncated = false;
+      // exported symbols with no inbound reference edge — dead-code candidates,
+      // cheap over the existing EXPORTS/CALLS/REFERENCES edges (F4).
+      for await (const node of query.findNodes({ label: "Symbol", limit: RESULT_LIMIT * 20 })) {
+        if ((node.props as Record<string, unknown> | undefined)?.exported !== true) continue;
+        let referenced = false;
+        for await (const _ of query.neighbors(node.id, { direction: "in" })) {
+          const edgeType = _.edge.type;
+          if (edgeType === "CALLS" || edgeType === "REFERENCES" || edgeType === "INSTANTIATES") {
+            referenced = true;
+            break;
+          }
+        }
+        if (referenced) continue;
+        if (nodes.length >= RESULT_LIMIT) {
+          truncated = true;
+          break;
+        }
+        nodes.push(node);
+      }
+      return envelope(nodes, truncated);
+    }
     case "find": {
       const { kind, ...rest } = parsed.filters;
       const scan = query.findNodes({
@@ -164,14 +330,17 @@ export async function executeQuery(query: GraphQuery, parsed: ParsedQuery): Prom
         limit: RESULT_LIMIT * 4,
       });
       const nodes: Node[] = [];
+      let truncated = false;
       for await (const node of scan) {
-        const record = node as unknown as Record<string, unknown>;
-        if (Object.entries(rest).every(([field, value]) => record[field] === value)) {
+        if (Object.entries(rest).every(([field, value]) => matchesFilter(node, field, value))) {
+          if (nodes.length >= RESULT_LIMIT) {
+            truncated = true;
+            break;
+          }
           nodes.push(node);
-          if (nodes.length >= RESULT_LIMIT) break;
         }
       }
-      return { nodes };
+      return envelope(nodes, truncated);
     }
     default: {
       const exhaustive: never = parsed;

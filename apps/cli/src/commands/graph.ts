@@ -11,6 +11,7 @@ import { SqliteGraphStore } from "@ri-engine/rie-graph-store-sqlite";
 import { createGraphQuery, resolveNodeRef, shortestPath } from "@ri-engine/rie-plugin-host";
 import { graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { openFreshStore } from "./fresh.js";
+import { freshnessLine, readFreshness, readGitHead } from "./freshness.js";
 
 const GRAPH_HELP = `Usage: rie graph <subcommand> [path] [options]
 
@@ -60,14 +61,26 @@ async function runStats(rest: string[]): Promise<number> {
   await store.open({ path: dbPath, readonly: true });
   try {
     const stats = store.stats();
+    const freshness = readFreshness(store);
     if (asJson) {
-      process.stdout.write(`${JSON.stringify(stats, null, 2)}\n`);
+      process.stdout.write(`${JSON.stringify({ ...stats, ...freshness }, null, 2)}\n`);
       return EXIT_CODES.success;
     }
 
     process.stdout.write(
       `Graph: ${stats.totalNodes} nodes, ${stats.totalEdges} edges (${dbPath})\n`,
     );
+    process.stdout.write(`${freshnessLine(freshness)}\n`);
+    // stats reads the persisted graph as-is (no freshness scan) — if HEAD has
+    // moved since the graph was built, say so rather than serving silent stale data (F9)
+    if (freshness.commit !== undefined) {
+      const head = await readGitHead(targetPath);
+      if (head !== undefined && head !== freshness.commit) {
+        process.stderr.write(
+          `warning: graph built @ ${freshness.commit.slice(0, 7)} but HEAD is now ${head.slice(0, 7)} — run \`rie scan\` to refresh\n`,
+        );
+      }
+    }
     process.stdout.write("\nNodes by label:\n");
     for (const [label, count] of Object.entries(stats.nodesByLabel)) {
       process.stdout.write(`  ${label.padEnd(12)} ${count}\n`);
@@ -115,6 +128,9 @@ async function runPath(rest: string[]): Promise<number> {
     const query = createGraphQuery(fresh.store);
     const src = await resolveNodeRef(query, srcRef);
     const dst = await resolveNodeRef(query, dstRef);
+    for (const warn of [src.props?._rieAmbiguityWarning, dst.props?._rieAmbiguityWarning]) {
+      if (typeof warn === "string") process.stderr.write(`warning: ${warn}\n`);
+    }
     const path = await shortestPath(query, src.id, dst.id);
 
     if (asJson) {

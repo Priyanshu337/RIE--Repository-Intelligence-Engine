@@ -1,1 +1,1 @@
-export { aiContextPlugin } from "./ai-context.js";
+export { aiContextPlugin, extractQueryTerms, seedRelevanceBonus } from "./ai-context.js";

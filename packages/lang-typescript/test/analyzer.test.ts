@@ -35,6 +35,42 @@ describe("typescript analyzer", () => {
     expect(helper?.visibility).toBe("internal");
   });
 
+  test("extracts leading doc comments (JSDoc + line blocks) onto symbols (F1)", () => {
+    const facts = extract(
+      [
+        "/** Escalate the conversation to a human agent. */",
+        "export function handoff(): void {}",
+        "",
+        "// gather the user's lead details",
+        "// before ending the session",
+        "const captureLead = () => {};",
+        "",
+        "export class Widget {",
+        "  /** render the widget to the DOM */",
+        "  render(): void {}",
+        "}",
+        "",
+        "function noDoc() {}",
+      ].join("\n"),
+    );
+
+    expect(symbol(facts, "handoff", "function")?.docComment).toBe(
+      "Escalate the conversation to a human agent.",
+    );
+    expect(symbol(facts, "captureLead")?.docComment).toBe(
+      "gather the user's lead details before ending the session",
+    );
+    expect(symbol(facts, "Widget.render", "method")?.docComment).toBe("render the widget to the DOM");
+    expect(symbol(facts, "noDoc", "function")?.docComment).toBeUndefined();
+  });
+
+  test("a comment separated by a blank line is not attached as a doc (F1)", () => {
+    const facts = extract(
+      ["// unrelated banner", "", "", "export function far(): void {}"].join("\n"),
+    );
+    expect(symbol(facts, "far", "function")?.docComment).toBeUndefined();
+  });
+
   test("extracts class members with kinds, visibility and memberOf", () => {
     const facts = extract(
       [

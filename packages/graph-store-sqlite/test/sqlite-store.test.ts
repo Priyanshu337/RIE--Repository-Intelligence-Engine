@@ -198,6 +198,38 @@ describe("SqliteGraphStore", () => {
     expect(none).toHaveLength(0);
   });
 
+  test("search matches doc-comment text, not just identifiers (F1)", async () => {
+    const store = await openMemoryStore();
+    await store.applyDelta(
+      delta({
+        upsertNodes: [
+          node("sym:src/a.ts#handoff:function", "Symbol", {
+            kind: "function",
+            name: "handoff",
+            qname: "handoff",
+            props: { docComment: "escalate the conversation to a human agent" },
+          }),
+        ],
+      }),
+    );
+    const hits = await collect(store.search("human agent"));
+    expect(hits.map((n) => n.id)).toContain("sym:src/a.ts#handoff:function");
+  });
+
+  test("Directory/Repository nodes are excluded from the FTS index (F2)", async () => {
+    const store = await openMemoryStore();
+    await store.applyDelta(
+      delta({
+        upsertNodes: [
+          node("dir:src/widgets", "Directory", { name: "widgets", props: { path: "src/widgets" } }),
+          node("repo:acme", "Repository", { name: "acme" }),
+        ],
+      }),
+    );
+    expect(await collect(store.search("widgets"))).toHaveLength(0);
+    expect(await collect(store.search("acme"))).toHaveLength(0);
+  });
+
   test("clear empties the graph", async () => {
     const store = await openMemoryStore();
     await store.applyDelta(SMALL_GRAPH);

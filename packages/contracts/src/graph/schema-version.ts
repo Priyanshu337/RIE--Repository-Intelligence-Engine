@@ -4,4 +4,7 @@
  * table on open and into every RunReport; consumers compare against it
  * before reading. Pre-1.0: minor bumps may include breaking changes.
  */
-export const GRAPH_SCHEMA_VERSION = "0.1.0";
+// 0.2.0: FTS now carries symbol doc comments (nodes_fts.doc) and excludes
+// non-searchable Directory/Repository rows — a version bump forces existing
+// graphs to rebuild and repopulate the index (F1/F2 field report).
+export const GRAPH_SCHEMA_VERSION = "0.2.0";

@@ -204,6 +204,7 @@ export function buildGraph(input: BuildInput): BuiltGraph {
         span: symbol.span,
       };
       if (symbol.signature !== undefined) props.signature = symbol.signature;
+      if (symbol.docComment !== undefined) props.docComment = symbol.docComment;
       if (symbol.memberOf !== undefined) props.memberOf = symbol.memberOf;
       nodes.push({
         id: symbolId,

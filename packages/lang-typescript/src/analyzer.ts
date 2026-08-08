@@ -51,6 +51,60 @@ function signatureOf(node: SyntaxNode, source: string): string {
   return source.slice(node.startIndex, end).replace(/\s+/g, " ").replace(/;$/, "").trim();
 }
 
+/** cap doc text so FTS/token size stays bounded (F1 field report) */
+const DOC_MAX_LEN = 200;
+
+/** Climb wrapper statements so leading comments attach at the right level. */
+function statementAnchor(node: SyntaxNode): SyntaxNode {
+  let cur = node;
+  while (
+    cur.parent &&
+    (cur.parent.type === "export_statement" ||
+      cur.parent.type === "lexical_declaration" ||
+      cur.parent.type === "variable_declaration")
+  ) {
+    cur = cur.parent;
+  }
+  return cur;
+}
+
+/** Strip comment markers, collapse whitespace, and bound the length. */
+function cleanDoc(raw: string): string | undefined {
+  const text = raw
+    .replace(/^\/\*\*?/, "")
+    .replace(/\*\/\s*$/, "")
+    .split("\n")
+    .map((line) => line.replace(/^\s*\*+\/?/, "").replace(/^\s*\/\/+/, "").trim())
+    .filter((line) => line.length > 0)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text === "") return undefined;
+  return text.length > DOC_MAX_LEN ? `${text.slice(0, DOC_MAX_LEN)}…` : text;
+}
+
+/**
+ * The doc comment immediately above a declaration: a single JSDoc block, or a
+ * run of adjacent `//` lines. Attaches at the statement level (above the
+ * `export` wrapper), and only when directly adjacent (no >1-line gap).
+ */
+function leadingDoc(node: SyntaxNode): string | undefined {
+  const anchor = statementAnchor(node);
+  const parts: string[] = [];
+  let boundaryRow = anchor.startPosition.row;
+  let cur: SyntaxNode = anchor;
+  while (true) {
+    const prev = cur.previousNamedSibling;
+    if (!prev || prev.type !== "comment") break;
+    if (boundaryRow - prev.endPosition.row > 1) break;
+    parts.unshift(prev.text);
+    boundaryRow = prev.startPosition.row;
+    cur = prev;
+  }
+  if (parts.length === 0) return undefined;
+  return cleanDoc(parts.join("\n"));
+}
+
 function stringLiteralValue(node: SyntaxNode | null): string | undefined {
   if (!node) return undefined;
   const fragment = node.namedChildren.find((c) => c.type === "string_fragment");
@@ -109,6 +163,7 @@ function addSymbol(
   },
 ): void {
   const qualifiedName = opts.memberOf ? `${opts.memberOf}.${name}` : name;
+  const docComment = leadingDoc(node);
   ctx.symbols.push({
     name,
     qualifiedName,
@@ -117,6 +172,7 @@ function addSymbol(
     exported: opts.exported,
     span: span(node),
     ...(opts.signature ? { signature: signatureOf(node, ctx.source) } : {}),
+    ...(docComment !== undefined ? { docComment } : {}),
     ...(opts.memberOf !== undefined ? { memberOf: opts.memberOf } : {}),
   });
 }

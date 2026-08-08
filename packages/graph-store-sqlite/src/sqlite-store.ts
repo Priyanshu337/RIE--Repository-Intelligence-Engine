@@ -124,6 +124,9 @@ function asList<T>(value: T | T[] | undefined): T[] | undefined {
   return Array.isArray(value) ? value : [value];
 }
 
+/** Labels worth full-text indexing — they carry name/qname/doc text (F2). */
+const FTS_LABELS = new Set(["Symbol", "File", "Module", "Package"]);
+
 /** FTS5 query characters have meaning; searches are plain words (QueryModel.md). */
 function ftsQuery(text: string): string {
   const sanitized = text.replace(/[^\p{L}\p{N}_]+/gu, " ").trim();
@@ -251,8 +254,12 @@ export class SqliteGraphStore implements GraphStore {
           end_line: node.end_line ?? null,
           props: node.props === undefined ? null : JSON.stringify(node.props),
         });
-        const doc = typeof node.props?.docComment === "string" ? node.props.docComment : "";
-        insertFts.run(node.id, node.name ?? "", node.qname ?? "", doc);
+        // Only index nodes that carry searchable text — Directory/Repository
+        // rows have no qname/doc and only dilute ranking (F2 field report).
+        if (FTS_LABELS.has(node.label)) {
+          const doc = typeof node.props?.docComment === "string" ? node.props.docComment : "";
+          insertFts.run(node.id, node.name ?? "", node.qname ?? "", doc);
+        }
       }
       for (const edge of d.upsertEdges) {
         upsertEdge.run({
@@ -500,6 +507,7 @@ export class SqliteGraphStore implements GraphStore {
            )
            SELECT n.id, n.name, d.degree
            FROM deg d JOIN nodes n ON n.id = d.nid
+           WHERE n.label != 'Package'
            ORDER BY d.degree DESC, n.id ASC LIMIT 5`,
         )
         .all() as Array<{ id: string; name: string | null; degree: number }>
@@ -516,5 +524,23 @@ export class SqliteGraphStore implements GraphStore {
       edgesByType,
       topHubs,
     };
+  }
+
+  /**
+   * Read/write a `meta` key — used for freshness metadata (scanned_at,
+   * head_commit) that isn't graph content, so it never affects the graph hash
+   * or the determinism guarantee (F9). Not part of the GraphStore contract.
+   */
+  getMeta(key: string): string | undefined {
+    const row = this.#prepare("SELECT value FROM meta WHERE key = ?").get(key) as
+      | { value: string }
+      | undefined;
+    return row?.value;
+  }
+
+  setMeta(key: string, value: string): void {
+    this.#prepare(
+      "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run(key, value);
   }
 }

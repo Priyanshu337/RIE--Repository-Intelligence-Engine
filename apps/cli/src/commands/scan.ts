@@ -14,6 +14,7 @@ import { ALL_LANGUAGES } from "../languages.js";
 import { backupBeforeDestructiveOpen, graphDbPath, parseTargetArgs, takeOption } from "./common.js";
 import { loadConfig } from "./config-file.js";
 import { formatDiagnostic, printDiagnostics } from "./diagnostics.js";
+import { recordScanMeta } from "./freshness.js";
 
 const SCAN_HELP = `Usage: rie scan [path] [options]
 
@@ -84,6 +85,10 @@ export async function runScanCommand(args: string[]): Promise<number> {
       ...(store !== undefined && !noCache ? { cacheDir: join(targetPath, ".rie", "cache") } : {}),
       ...(force ? { force: true } : {}),
     });
+
+    if (store !== undefined && report.ok) {
+      await recordScanMeta(store, targetPath); // F9 freshness stamp
+    }
 
     if (asJson) {
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

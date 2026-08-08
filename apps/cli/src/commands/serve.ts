@@ -57,7 +57,7 @@ export async function runServeCommand(args: string[], engineVersion: string): Pr
   process.once("SIGTERM", shutdown);
 
   try {
-    await serveMcp(fresh.store, engineVersion);
+    await serveMcp(fresh.store, engineVersion, targetPath);
     return EXIT_CODES.success;
   } finally {
     await watcher?.close();

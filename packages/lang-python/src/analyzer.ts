@@ -80,6 +80,29 @@ function signatureOf(node: SyntaxNode, source: string): string {
   return source.slice(node.startIndex, end).replace(/\s+/g, " ").replace(/:$/, "").trim();
 }
 
+/** cap doc text so FTS/token size stays bounded (F1 field report) */
+const DOC_MAX_LEN = 200;
+
+/** The leading docstring of a def/class body, cleaned and length-bounded. */
+function docstringOf(node: SyntaxNode): string | undefined {
+  const body = node.childForFieldName("body");
+  const first = body?.namedChildren[0];
+  if (!first || first.type !== "expression_statement") return undefined;
+  const str = first.namedChildren[0];
+  if (!str || str.type !== "string") return undefined;
+  const text = str.text
+    .replace(/^[rbuRBU]*("""|'''|"|')/, "")
+    .replace(/("""|'''|"|')\s*$/, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text === "") return undefined;
+  return text.length > DOC_MAX_LEN ? `${text.slice(0, DOC_MAX_LEN)}…` : text;
+}
+
 /** decorated_definition wraps the real definition */
 function unwrap(node: SyntaxNode): SyntaxNode {
   if (node.type === "decorated_definition") {
@@ -98,6 +121,7 @@ function collectDefinition(ctx: Collector, raw: SyntaxNode, memberOf?: string): 
   const visibility = isPublic(name) ? (exported ? "public" : "internal") : "private";
 
   if (node.type === "function_definition") {
+    const doc = docstringOf(node);
     ctx.symbols.push({
       name,
       qualifiedName,
@@ -106,12 +130,14 @@ function collectDefinition(ctx: Collector, raw: SyntaxNode, memberOf?: string): 
       exported,
       span: span(node),
       signature: signatureOf(node, ctx.source),
+      ...(doc !== undefined ? { docComment: doc } : {}),
       ...(memberOf !== undefined ? { memberOf } : {}),
     });
     return;
   }
 
   if (node.type === "class_definition") {
+    const doc = docstringOf(node);
     ctx.symbols.push({
       name,
       qualifiedName,
@@ -119,6 +145,7 @@ function collectDefinition(ctx: Collector, raw: SyntaxNode, memberOf?: string): 
       visibility,
       exported,
       span: span(node),
+      ...(doc !== undefined ? { docComment: doc } : {}),
       ...(memberOf !== undefined ? { memberOf } : {}),
     });
     for (const base of node.childForFieldName("superclasses")?.namedChildren ?? []) {

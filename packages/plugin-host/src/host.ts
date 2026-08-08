@@ -107,7 +107,9 @@ export async function runPlugins(opts: PluginRunOptions): Promise<PluginRunResul
         code: "RIE3001",
         severity: "error",
         message,
-        hint: "Update the plugin (or the engine) so the version ranges overlap.",
+        hint:
+          `Set the plugin's apiVersion to a range that includes ${ENGINE_API_VERSION} (e.g. "^${ENGINE_API_VERSION}"). ` +
+          "Note: this is the engine API version stream, which is independent of the npm package version — do not use the installed package's version here.",
       });
       results[plugin.name] = { ok: false, error: message };
       continue;

@@ -4,6 +4,7 @@ export {
   parseQuery,
   type QueryResult,
   resolveNodeRef,
+  scoreAmbiguousCandidate,
 } from "./dsl.js";
 export {
   type PluginRunOptions,
