@@ -1,6 +1,9 @@
 {
   "name": "@ri-engine/rie-plugin-ai-context",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
   "description": "AI context generation plugin for the Repository Intelligence Engine",
   "keywords": [

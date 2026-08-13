@@ -1,6 +1,9 @@
 {
   "name": "@ri-engine/rie-graph-store-sqlite",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
   "description": "SQLite-backed graph store for the Repository Intelligence Engine",
   "keywords": [

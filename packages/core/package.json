@@ -1,6 +1,9 @@
 {
   "name": "@ri-engine/rie-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "private": false,
   "description": "Core orchestration engine for scanning repositories and building code intelligence graphs",
   "keywords": [

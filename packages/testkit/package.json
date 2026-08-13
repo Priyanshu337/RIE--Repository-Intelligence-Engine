@@ -1,6 +1,6 @@
 {
   "name": "@ri-engine/rie-testkit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Internal test utilities for the Repository Intelligence Engine (not published)",
   "license": "Apache-2.0",
